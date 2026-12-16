@@ -40,11 +40,6 @@ database:
   dataPath: .serverpod/test/pgdata
   #maxConnectionCount: 10 # Defaults to 10, a negative or null value removes the limit
 
-redis:
-  enabled: true
-  host: localhost
-  port: 6379
-
 
 sessionLogs:
   persistentEnabled: true

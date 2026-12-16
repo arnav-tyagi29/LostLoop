@@ -14,14 +14,20 @@ import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:my_app_client/src/protocol/greetings/greeting.dart'
     as _i7zoypt3;
+import 'package:my_app_client/src/protocol/reports/ai_report_draft.dart'
+    as _iyas326k;
 import 'package:my_app_client/src/protocol/reports/contact_card.dart'
     as _ieyzzu0f;
+import 'package:my_app_client/src/protocol/reports/contact_message_card.dart'
+    as _idz5ygfa;
 import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
     as _iejja9ok;
 import 'package:my_app_client/src/protocol/reports/report_card.dart'
     as _idbya93x;
 import 'package:my_app_client/src/protocol/reports/report_kind.dart'
     as _iegrh7sg;
+import 'package:my_app_client/src/protocol/reports/report_status.dart'
+    as _ikhu3men;
 import 'package:my_app_client/src/protocol/reports/report_upload_target.dart'
     as _iyituu7x;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
@@ -419,6 +425,25 @@ class EndpointContact extends _isc.EndpointRef {
       'reply': reply,
     },
   );
+
+  _ida.Future<List<_idz5ygfa.ContactMessageCard>> listMessages(int requestId) =>
+      caller.callServerEndpoint<List<_idz5ygfa.ContactMessageCard>>(
+        'contact',
+        'listMessages',
+        {'requestId': requestId},
+      );
+
+  _ida.Future<_idz5ygfa.ContactMessageCard> sendMessage({
+    required int requestId,
+    required String message,
+  }) => caller.callServerEndpoint<_idz5ygfa.ContactMessageCard>(
+    'contact',
+    'sendMessage',
+    {
+      'requestId': requestId,
+      'message': message,
+    },
+  );
 }
 
 /// {@category Endpoint}
@@ -428,12 +453,17 @@ class EndpointMatch extends _isc.EndpointRef {
   @override
   String get name => 'match';
 
-  _ida.Future<List<_iejja9ok.MatchSuggestion>> suggestions(int reportId) =>
-      caller.callServerEndpoint<List<_iejja9ok.MatchSuggestion>>(
-        'match',
-        'suggestions',
-        {'reportId': reportId},
-      );
+  _ida.Future<List<_iejja9ok.MatchSuggestion>> suggestions(
+    int reportId, {
+    required bool forceRefresh,
+  }) => caller.callServerEndpoint<List<_iejja9ok.MatchSuggestion>>(
+    'match',
+    'suggestions',
+    {
+      'reportId': reportId,
+      'forceRefresh': forceRefresh,
+    },
+  );
 }
 
 /// {@category Endpoint}
@@ -451,6 +481,40 @@ class EndpointReport extends _isc.EndpointRef {
     {'fileExtension': fileExtension},
   );
 
+  _ida.Future<_iyas326k.AiReportDraft> analyzeUploadedPhoto({
+    required _iegrh7sg.ReportKind kind,
+    required String photoPath,
+    String? hint,
+  }) => caller.callServerEndpoint<_iyas326k.AiReportDraft>(
+    'report',
+    'analyzeUploadedPhoto',
+    {
+      'kind': kind,
+      'photoPath': photoPath,
+      'hint': hint,
+    },
+  );
+
+  _ida.Future<_iyas326k.AiReportDraft> assistDraft({
+    required _iegrh7sg.ReportKind kind,
+    String? title,
+    String? description,
+    String? category,
+    String? color,
+    String? locationLabel,
+  }) => caller.callServerEndpoint<_iyas326k.AiReportDraft>(
+    'report',
+    'assistDraft',
+    {
+      'kind': kind,
+      'title': title,
+      'description': description,
+      'category': category,
+      'color': color,
+      'locationLabel': locationLabel,
+    },
+  );
+
   _ida.Future<_idbya93x.ReportCard> create({
     required _iegrh7sg.ReportKind kind,
     required String title,
@@ -461,6 +525,7 @@ class EndpointReport extends _isc.EndpointRef {
     DateTime? occurredAt,
     String? photoPath,
     String? proofDetail,
+    Map<String, String>? aiAttributes,
   }) => caller.callServerEndpoint<_idbya93x.ReportCard>(
     'report',
     'create',
@@ -474,18 +539,21 @@ class EndpointReport extends _isc.EndpointRef {
       'occurredAt': occurredAt,
       'photoPath': photoPath,
       'proofDetail': proofDetail,
+      'aiAttributes': aiAttributes,
     },
   );
 
   _ida.Future<List<_idbya93x.ReportCard>> browse({
     _iegrh7sg.ReportKind? kind,
     String? query,
+    String? category,
   }) => caller.callServerEndpoint<List<_idbya93x.ReportCard>>(
     'report',
     'browse',
     {
       'kind': kind,
       'query': query,
+      'category': category,
     },
   );
 
@@ -495,6 +563,25 @@ class EndpointReport extends _isc.EndpointRef {
         'mine',
         {},
       );
+
+  _ida.Future<String?> getProofDetail(int reportId) =>
+      caller.callServerEndpoint<String?>(
+        'report',
+        'getProofDetail',
+        {'reportId': reportId},
+      );
+
+  _ida.Future<_idbya93x.ReportCard?> updateStatus(
+    int reportId,
+    _ikhu3men.ReportStatus status,
+  ) => caller.callServerEndpoint<_idbya93x.ReportCard?>(
+    'report',
+    'updateStatus',
+    {
+      'reportId': reportId,
+      'status': status,
+    },
+  );
 
   _ida.Future<bool> close(int reportId) => caller.callServerEndpoint<bool>(
     'report',

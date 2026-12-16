@@ -1,0 +1,8 @@
+class: AiReportDraft
+fields:
+  suggestedTitle: String
+  suggestedDescription: String
+  suggestedCategory: String
+  suggestedColor: String?
+  attributes: Map<String, String>
+  disclaimer: String

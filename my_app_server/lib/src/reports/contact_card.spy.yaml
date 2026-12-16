@@ -8,3 +8,5 @@ fields:
   status: ContactStatus
   isIncoming: bool
   createdAt: DateTime
+  reportKind: ReportKind?
+  reportStatus: ReportStatus?

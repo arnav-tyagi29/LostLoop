@@ -32,11 +32,12 @@ class ContactEndpoint extends Endpoint {
       where: (t) =>
           t.reportId.equals(reportId) &
           t.requesterId.equals(requesterId) &
-          t.status.equals(ContactStatus.pending),
+          (t.status.equals(ContactStatus.pending) |
+              t.status.equals(ContactStatus.accepted)),
       limit: 1,
     );
     if (existing.isNotEmpty) {
-      throw ArgumentError('You already have a pending request for this item.');
+      throw ArgumentError('You already have an active request for this item.');
     }
 
     final request = await ContactRequest.db.insertRow(
@@ -49,7 +50,7 @@ class ContactEndpoint extends Endpoint {
         status: ContactStatus.pending,
       ),
     );
-    return _toCard(request, report.title, isIncoming: false);
+    return _toCard(request, report, isIncoming: false);
   }
 
   Future<List<ContactCard>> listMine(Session session) async {
@@ -66,13 +67,30 @@ class ContactEndpoint extends Endpoint {
       orderBy: (t) => t.createdAt.desc(),
       limit: 50,
     );
-    final cards = <ContactCard>[];
-    for (final request in incoming) {
-      cards.add(await _cardForRequest(session, request, isIncoming: true));
+
+    final reportIds = <int>{
+      for (final r in incoming) r.reportId,
+      for (final r in outgoing) r.reportId,
+    };
+    final reportsById = <int, ItemReport>{};
+    if (reportIds.isNotEmpty) {
+      final reports = await ItemReport.db.find(
+        session,
+        where: (t) => t.id.inSet(reportIds),
+      );
+      for (final report in reports) {
+        if (report.id != null) {
+          reportsById[report.id!] = report;
+        }
+      }
     }
-    for (final request in outgoing) {
-      cards.add(await _cardForRequest(session, request, isIncoming: false));
-    }
+
+    final cards = <ContactCard>[
+      for (final request in incoming)
+        _toCard(request, reportsById[request.reportId], isIncoming: true),
+      for (final request in outgoing)
+        _toCard(request, reportsById[request.reportId], isIncoming: false),
+    ];
     cards.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return cards;
   }
@@ -104,34 +122,105 @@ class ContactEndpoint extends Endpoint {
       ),
     );
     final report = await ItemReport.db.findById(session, request.reportId);
-    return _toCard(updated, report?.title ?? 'Item report', isIncoming: true);
+    return _toCard(updated, report, isIncoming: true);
   }
 
-  Future<ContactCard> _cardForRequest(
+  Future<List<ContactMessageCard>> listMessages(
     Session session,
-    ContactRequest request, {
-    required bool isIncoming,
-  }) async {
-    final report = await ItemReport.db.findById(session, request.reportId);
-    return _toCard(
-      request,
-      report?.title ?? 'Item report',
-      isIncoming: isIncoming,
+    int requestId,
+  ) async {
+    final userId = session.authenticated!.authUserId;
+    final request = await _requireAcceptedParticipant(
+      session,
+      requestId,
+      userId,
     );
+
+    final rows = await ContactMessage.db.find(
+      session,
+      where: (t) => t.requestId.equals(request.id!),
+      orderBy: (t) => t.createdAt.asc(),
+      limit: 100,
+    );
+
+    return [
+      for (final row in rows)
+        ContactMessageCard(
+          id: row.id!,
+          requestId: row.requestId,
+          message: row.message,
+          isMine: row.senderId == userId,
+          createdAt: row.createdAt,
+        ),
+    ];
+  }
+
+  Future<ContactMessageCard> sendMessage(
+    Session session, {
+    required int requestId,
+    required String message,
+  }) async {
+    final userId = session.authenticated!.authUserId;
+    final request = await _requireAcceptedParticipant(
+      session,
+      requestId,
+      userId,
+    );
+
+    final clean = message.trim();
+    if (clean.isEmpty || clean.length > 500) {
+      throw ArgumentError('Write a message between 1 and 500 characters.');
+    }
+
+    final saved = await ContactMessage.db.insertRow(
+      session,
+      ContactMessage(
+        requestId: request.id!,
+        senderId: userId,
+        message: clean,
+      ),
+    );
+    return ContactMessageCard(
+      id: saved.id!,
+      requestId: saved.requestId,
+      message: saved.message,
+      isMine: true,
+      createdAt: saved.createdAt,
+    );
+  }
+
+  Future<ContactRequest> _requireAcceptedParticipant(
+    Session session,
+    int requestId,
+    UuidValue userId,
+  ) async {
+    final request = await ContactRequest.db.findById(session, requestId);
+    if (request == null ||
+        (request.requesterId != userId && request.recipientId != userId)) {
+      throw ArgumentError('Contact conversation not found.');
+    }
+    if (request.status != ContactStatus.accepted) {
+      throw ArgumentError(
+        'Messages are available once the contact request is accepted.',
+      );
+    }
+    return request;
   }
 
   ContactCard _toCard(
     ContactRequest request,
-    String reportTitle, {
+    ItemReport? report, {
     required bool isIncoming,
   }) => ContactCard(
     id: request.id!,
     reportId: request.reportId,
-    reportTitle: reportTitle,
+    reportTitle: report?.title ?? 'Item report',
     message: request.message,
     reply: request.reply,
     status: request.status,
     isIncoming: isIncoming,
     createdAt: request.createdAt,
+    reportKind: report?.kind,
+    reportStatus: report?.status,
   );
 }

@@ -13,6 +13,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:my_app_client/src/protocol/reports/contact_card.dart'
     as _ieyzzu0f;
+import 'package:my_app_client/src/protocol/reports/contact_message_card.dart'
+    as _idz5ygfa;
 import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
     as _iejja9ok;
 import 'package:my_app_client/src/protocol/reports/report_card.dart'
@@ -23,7 +25,10 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'reports/ai_report_draft.dart' as _itoeezoy;
 import 'reports/contact_card.dart' as _i6fgqimh;
+import 'reports/contact_message.dart' as _iuncpec1;
+import 'reports/contact_message_card.dart' as _ij36xv8n;
 import 'reports/contact_request.dart' as _ig7l4kzb;
 import 'reports/contact_status.dart' as _in52iebb;
 import 'reports/item_report.dart' as _im21b726;
@@ -33,7 +38,10 @@ import 'reports/report_kind.dart' as _i05h2kcj;
 import 'reports/report_status.dart' as _ie09c4o9;
 import 'reports/report_upload_target.dart' as _irpzm3li;
 export 'greetings/greeting.dart';
+export 'reports/ai_report_draft.dart';
 export 'reports/contact_card.dart';
+export 'reports/contact_message.dart';
+export 'reports/contact_message_card.dart';
 export 'reports/contact_request.dart';
 export 'reports/contact_status.dart';
 export 'reports/item_report.dart';
@@ -58,7 +66,10 @@ class Protocol extends _isc.SerializationManager
         this,
         types: const [
           _isc.getType<_izw8z7ou.Greeting>,
+          _isc.getType<_itoeezoy.AiReportDraft>,
           _isc.getType<_i6fgqimh.ContactCard>,
+          _isc.getType<_iuncpec1.ContactMessage>,
+          _isc.getType<_ij36xv8n.ContactMessageCard>,
           _isc.getType<_ig7l4kzb.ContactRequest>,
           _isc.getType<_in52iebb.ContactStatus>,
           _isc.getType<_im21b726.ItemReport>,
@@ -68,7 +79,10 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ie09c4o9.ReportStatus>,
           _isc.getType<_irpzm3li.ReportUploadTarget>,
           _isc.getType<_izw8z7ou.Greeting?>,
+          _isc.getType<_itoeezoy.AiReportDraft?>,
           _isc.getType<_i6fgqimh.ContactCard?>,
+          _isc.getType<_iuncpec1.ContactMessage?>,
+          _isc.getType<_ij36xv8n.ContactMessageCard?>,
           _isc.getType<_ig7l4kzb.ContactRequest?>,
           _isc.getType<_in52iebb.ContactStatus?>,
           _isc.getType<_im21b726.ItemReport?>,
@@ -77,8 +91,13 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i05h2kcj.ReportKind?>,
           _isc.getType<_ie09c4o9.ReportStatus?>,
           _isc.getType<_irpzm3li.ReportUploadTarget?>,
+          _isc.getType<Map<String, String>>,
+          _isc.getType<Map<String, String>?>,
           _isc.getType<List<_ieyzzu0f.ContactCard>>,
+          _isc.getType<List<_idz5ygfa.ContactMessageCard>>,
           _isc.getType<List<_iejja9ok.MatchSuggestion>>,
+          _isc.getType<Map<String, String>>,
+          _isc.getType<Map<String, String>?>,
           _isc.getType<List<_idbya93x.ReportCard>>,
         ],
         modules: const [
@@ -87,7 +106,10 @@ class Protocol extends _isc.SerializationManager
         ],
         classNames: const [
           'Greeting',
+          'AiReportDraft',
           'ContactCard',
+          'ContactMessage',
+          'ContactMessageCard',
           'ContactRequest',
           'ContactStatus',
           'ItemReport',
@@ -126,8 +148,17 @@ class Protocol extends _isc.SerializationManager
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _itoeezoy.AiReportDraft) {
+      return _itoeezoy.AiReportDraft.fromJson(data) as T;
+    }
     if (t == _i6fgqimh.ContactCard) {
       return _i6fgqimh.ContactCard.fromJson(data) as T;
+    }
+    if (t == _iuncpec1.ContactMessage) {
+      return _iuncpec1.ContactMessage.fromJson(data) as T;
+    }
+    if (t == _ij36xv8n.ContactMessageCard) {
+      return _ij36xv8n.ContactMessageCard.fromJson(data) as T;
     }
     if (t == _ig7l4kzb.ContactRequest) {
       return _ig7l4kzb.ContactRequest.fromJson(data) as T;
@@ -156,8 +187,20 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_itoeezoy.AiReportDraft?>()) {
+      return (data != null ? _itoeezoy.AiReportDraft.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_i6fgqimh.ContactCard?>()) {
       return (data != null ? _i6fgqimh.ContactCard.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iuncpec1.ContactMessage?>()) {
+      return (data != null ? _iuncpec1.ContactMessage.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ij36xv8n.ContactMessageCard?>()) {
+      return (data != null ? _ij36xv8n.ContactMessageCard.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_ig7l4kzb.ContactRequest?>()) {
       return (data != null ? _ig7l4kzb.ContactRequest.fromJson(data) : null)
@@ -187,9 +230,30 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _irpzm3li.ReportUploadTarget.fromJson(data) : null)
           as T;
     }
+    if (t == Map<String, String>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+          )
+          as T;
+    }
+    if (t == _isc.getType<Map<String, String>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<String>(v)),
+                )
+              : null)
+          as T;
+    }
     if (t == List<_ieyzzu0f.ContactCard>) {
       return (data as List)
               .map((e) => deserialize<_ieyzzu0f.ContactCard>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idz5ygfa.ContactMessageCard>) {
+      return (data as List)
+              .map((e) => deserialize<_idz5ygfa.ContactMessageCard>(e))
               .toList()
           as T;
     }
@@ -197,6 +261,21 @@ class Protocol extends _isc.SerializationManager
       return (data as List)
               .map((e) => deserialize<_iejja9ok.MatchSuggestion>(e))
               .toList()
+          as T;
+    }
+    if (t == Map<String, String>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+          )
+          as T;
+    }
+    if (t == _isc.getType<Map<String, String>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<String>(v)),
+                )
+              : null)
           as T;
     }
     if (t == List<_idbya93x.ReportCard>) {
@@ -221,7 +300,10 @@ class Protocol extends _isc.SerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _izw8z7ou.Greeting => 'Greeting',
+      _itoeezoy.AiReportDraft => 'AiReportDraft',
       _i6fgqimh.ContactCard => 'ContactCard',
+      _iuncpec1.ContactMessage => 'ContactMessage',
+      _ij36xv8n.ContactMessageCard => 'ContactMessageCard',
       _ig7l4kzb.ContactRequest => 'ContactRequest',
       _in52iebb.ContactStatus => 'ContactStatus',
       _im21b726.ItemReport => 'ItemReport',
@@ -246,8 +328,14 @@ class Protocol extends _isc.SerializationManager
     switch (data) {
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _itoeezoy.AiReportDraft():
+        return 'AiReportDraft';
       case _i6fgqimh.ContactCard():
         return 'ContactCard';
+      case _iuncpec1.ContactMessage():
+        return 'ContactMessage';
+      case _ij36xv8n.ContactMessageCard():
+        return 'ContactMessageCard';
       case _ig7l4kzb.ContactRequest():
         return 'ContactRequest';
       case _in52iebb.ContactStatus():
@@ -289,8 +377,17 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
     }
+    if (dataClassName == 'AiReportDraft') {
+      return deserialize<_itoeezoy.AiReportDraft>(data['data']);
+    }
     if (dataClassName == 'ContactCard') {
       return deserialize<_i6fgqimh.ContactCard>(data['data']);
+    }
+    if (dataClassName == 'ContactMessage') {
+      return deserialize<_iuncpec1.ContactMessage>(data['data']);
+    }
+    if (dataClassName == 'ContactMessageCard') {
+      return deserialize<_ij36xv8n.ContactMessageCard>(data['data']);
     }
     if (dataClassName == 'ContactRequest') {
       return deserialize<_ig7l4kzb.ContactRequest>(data['data']);

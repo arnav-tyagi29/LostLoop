@@ -10,8 +10,10 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_app_server/src/generated/protocol.dart' as _iswgs2ju;
 import 'package:serverpod/serverpod.dart' as _is;
 import '../reports/report_kind.dart' as _iu065e91;
+import '../reports/report_status.dart' as _i5iav6pq;
 
 abstract class ReportCard
     implements _is.SerializableModel, _is.ProtocolSerialization {
@@ -25,6 +27,9 @@ abstract class ReportCard
     this.locationLabel,
     this.photoUrl,
     required this.createdAt,
+    this.occurredAt,
+    this.status,
+    this.aiAttributes,
   });
 
   factory ReportCard({
@@ -37,6 +42,9 @@ abstract class ReportCard
     String? locationLabel,
     String? photoUrl,
     required DateTime createdAt,
+    DateTime? occurredAt,
+    _i5iav6pq.ReportStatus? status,
+    Map<String, String>? aiAttributes,
   }) = _ReportCardImpl;
 
   factory ReportCard.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -54,6 +62,19 @@ abstract class ReportCard
       createdAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      occurredAt: jsonSerialization['occurredAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(jsonSerialization['occurredAt']),
+      status: jsonSerialization['status'] == null
+          ? null
+          : _i5iav6pq.ReportStatus.fromJson(
+              (jsonSerialization['status'] as String),
+            ),
+      aiAttributes: jsonSerialization['aiAttributes'] == null
+          ? null
+          : _iswgs2ju.Protocol().deserialize<Map<String, String>>(
+              jsonSerialization['aiAttributes'],
+            ),
     );
   }
 
@@ -75,6 +96,12 @@ abstract class ReportCard
 
   DateTime createdAt;
 
+  DateTime? occurredAt;
+
+  _i5iav6pq.ReportStatus? status;
+
+  Map<String, String>? aiAttributes;
+
   /// Returns a shallow copy of this [ReportCard]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -88,6 +115,10 @@ abstract class ReportCard
     String? locationLabel,
     String? photoUrl,
     DateTime? createdAt,
+    DateTime? occurredAt = const _is.$UndefinedDateTime(),
+    _i5iav6pq.ReportStatus? status,
+    Map<String, String>? aiAttributes =
+        const _is.$UndefinedMap<String, String>(),
   });
   @override
   Map<String, dynamic> toJson() {
@@ -102,6 +133,9 @@ abstract class ReportCard
       if (locationLabel != null) 'locationLabel': locationLabel,
       if (photoUrl != null) 'photoUrl': photoUrl,
       'createdAt': createdAt.toJson(),
+      if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
+      if (status != null) 'status': status?.toJson(),
+      if (aiAttributes != null) 'aiAttributes': aiAttributes?.toJson(),
     };
   }
 
@@ -118,6 +152,9 @@ abstract class ReportCard
       if (locationLabel != null) 'locationLabel': locationLabel,
       if (photoUrl != null) 'photoUrl': photoUrl,
       'createdAt': createdAt.toJson(),
+      if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
+      if (status != null) 'status': status?.toJson(),
+      if (aiAttributes != null) 'aiAttributes': aiAttributes?.toJson(),
     };
   }
 
@@ -140,6 +177,9 @@ class _ReportCardImpl extends ReportCard {
     String? locationLabel,
     String? photoUrl,
     required DateTime createdAt,
+    DateTime? occurredAt,
+    _i5iav6pq.ReportStatus? status,
+    Map<String, String>? aiAttributes,
   }) : super._(
          id: id,
          kind: kind,
@@ -150,6 +190,9 @@ class _ReportCardImpl extends ReportCard {
          locationLabel: locationLabel,
          photoUrl: photoUrl,
          createdAt: createdAt,
+         occurredAt: occurredAt,
+         status: status,
+         aiAttributes: aiAttributes,
        );
 
   /// Returns a shallow copy of this [ReportCard]
@@ -166,6 +209,10 @@ class _ReportCardImpl extends ReportCard {
     Object? locationLabel = _Undefined,
     Object? photoUrl = _Undefined,
     DateTime? createdAt,
+    DateTime? occurredAt = const _is.$UndefinedDateTime(),
+    Object? status = _Undefined,
+    Map<String, String>? aiAttributes =
+        const _is.$UndefinedMap<String, String>(),
   }) {
     return ReportCard(
       id: id ?? this.id,
@@ -179,6 +226,21 @@ class _ReportCardImpl extends ReportCard {
           : this.locationLabel,
       photoUrl: photoUrl is String? ? photoUrl : this.photoUrl,
       createdAt: createdAt ?? this.createdAt,
+      occurredAt: occurredAt is _is.UndefinedSentinel
+          ? this.occurredAt
+          : occurredAt,
+      status: status is _i5iav6pq.ReportStatus? ? status : this.status,
+      aiAttributes: aiAttributes is _is.UndefinedSentinel
+          ? this.aiAttributes?.map(
+              (
+                key0,
+                value0,
+              ) => MapEntry(
+                key0,
+                value0,
+              ),
+            )
+          : aiAttributes,
     );
   }
 }

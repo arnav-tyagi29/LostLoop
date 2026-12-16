@@ -9,3 +9,6 @@ fields:
   locationLabel: String?
   photoUrl: String?
   createdAt: DateTime
+  occurredAt: DateTime?
+  status: ReportStatus?
+  aiAttributes: Map<String, String>?

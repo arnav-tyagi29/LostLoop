@@ -12,6 +12,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:my_app_server/src/generated/reports/report_kind.dart'
     as _ipo5dci3;
+import 'package:my_app_server/src/generated/reports/report_status.dart'
+    as _ii5u6f5o;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -463,6 +465,50 @@ class Endpoints extends _is.EndpointDispatch {
                     reply: params['reply'],
                   ),
         ),
+        'listMessages': _is.MethodConnector(
+          name: 'listMessages',
+          params: {
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['contact'] as _i7j4hl2d.ContactEndpoint)
+                  .listMessages(
+                    session,
+                    params['requestId'],
+                  ),
+        ),
+        'sendMessage': _is.MethodConnector(
+          name: 'sendMessage',
+          params: {
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'message': _is.ParameterDescription(
+              name: 'message',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['contact'] as _i7j4hl2d.ContactEndpoint)
+                  .sendMessage(
+                    session,
+                    requestId: params['requestId'],
+                    message: params['message'],
+                  ),
+        ),
       },
     );
     connectors['match'] = _is.EndpointConnector(
@@ -477,6 +523,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<int>(),
               nullable: false,
             ),
+            'forceRefresh': _is.ParameterDescription(
+              name: 'forceRefresh',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
           },
           call:
               (
@@ -486,6 +537,7 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['match'] as _iutx8a66.MatchEndpoint).suggestions(
                     session,
                     params['reportId'],
+                    forceRefresh: params['forceRefresh'],
                   ),
         ),
       },
@@ -511,6 +563,86 @@ class Endpoints extends _is.EndpointDispatch {
                   .getUploadTarget(
                     session,
                     params['fileExtension'],
+                  ),
+        ),
+        'analyzeUploadedPhoto': _is.MethodConnector(
+          name: 'analyzeUploadedPhoto',
+          params: {
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_ipo5dci3.ReportKind>(),
+              nullable: false,
+            ),
+            'photoPath': _is.ParameterDescription(
+              name: 'photoPath',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'hint': _is.ParameterDescription(
+              name: 'hint',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint)
+                  .analyzeUploadedPhoto(
+                    session,
+                    kind: params['kind'],
+                    photoPath: params['photoPath'],
+                    hint: params['hint'],
+                  ),
+        ),
+        'assistDraft': _is.MethodConnector(
+          name: 'assistDraft',
+          params: {
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_ipo5dci3.ReportKind>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'color': _is.ParameterDescription(
+              name: 'color',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'locationLabel': _is.ParameterDescription(
+              name: 'locationLabel',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['report'] as _iqte9uvc.ReportEndpoint).assistDraft(
+                    session,
+                    kind: params['kind'],
+                    title: params['title'],
+                    description: params['description'],
+                    category: params['category'],
+                    color: params['color'],
+                    locationLabel: params['locationLabel'],
                   ),
         ),
         'create': _is.MethodConnector(
@@ -561,6 +693,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'aiAttributes': _is.ParameterDescription(
+              name: 'aiAttributes',
+              type: _is.getType<Map<String, String>?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -578,6 +715,7 @@ class Endpoints extends _is.EndpointDispatch {
                     occurredAt: params['occurredAt'],
                     photoPath: params['photoPath'],
                     proofDetail: params['proofDetail'],
+                    aiAttributes: params['aiAttributes'],
                   ),
         ),
         'browse': _is.MethodConnector(
@@ -593,6 +731,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<String?>(),
               nullable: true,
             ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -603,6 +746,7 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     kind: params['kind'],
                     query: params['query'],
+                    category: params['category'],
                   ),
         ),
         'mine': _is.MethodConnector(
@@ -615,6 +759,50 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint).mine(
                 session,
               ),
+        ),
+        'getProofDetail': _is.MethodConnector(
+          name: 'getProofDetail',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint)
+                  .getProofDetail(
+                    session,
+                    params['reportId'],
+                  ),
+        ),
+        'updateStatus': _is.MethodConnector(
+          name: 'updateStatus',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'status': _is.ParameterDescription(
+              name: 'status',
+              type: _is.getType<_ii5u6f5o.ReportStatus>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint)
+                  .updateStatus(
+                    session,
+                    params['reportId'],
+                    params['status'],
+                  ),
         ),
         'close': _is.MethodConnector(
           name: 'close',

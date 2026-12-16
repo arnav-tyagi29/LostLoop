@@ -12,6 +12,8 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod/serverpod.dart' as _is;
 import '../reports/contact_status.dart' as _ivufa7lo;
+import '../reports/report_kind.dart' as _iu065e91;
+import '../reports/report_status.dart' as _i5iav6pq;
 
 abstract class ContactCard
     implements _is.SerializableModel, _is.ProtocolSerialization {
@@ -24,6 +26,8 @@ abstract class ContactCard
     required this.status,
     required this.isIncoming,
     required this.createdAt,
+    this.reportKind,
+    this.reportStatus,
   });
 
   factory ContactCard({
@@ -35,6 +39,8 @@ abstract class ContactCard
     required _ivufa7lo.ContactStatus status,
     required bool isIncoming,
     required DateTime createdAt,
+    _iu065e91.ReportKind? reportKind,
+    _i5iav6pq.ReportStatus? reportStatus,
   }) = _ContactCardImpl;
 
   factory ContactCard.fromJson(Map<String, dynamic> jsonSerialization) {
@@ -53,6 +59,16 @@ abstract class ContactCard
       createdAt: _is.DateTimeJsonExtension.fromJson(
         jsonSerialization['createdAt'],
       ),
+      reportKind: jsonSerialization['reportKind'] == null
+          ? null
+          : _iu065e91.ReportKind.fromJson(
+              (jsonSerialization['reportKind'] as String),
+            ),
+      reportStatus: jsonSerialization['reportStatus'] == null
+          ? null
+          : _i5iav6pq.ReportStatus.fromJson(
+              (jsonSerialization['reportStatus'] as String),
+            ),
     );
   }
 
@@ -72,6 +88,10 @@ abstract class ContactCard
 
   DateTime createdAt;
 
+  _iu065e91.ReportKind? reportKind;
+
+  _i5iav6pq.ReportStatus? reportStatus;
+
   /// Returns a shallow copy of this [ContactCard]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
@@ -84,6 +104,8 @@ abstract class ContactCard
     _ivufa7lo.ContactStatus? status,
     bool? isIncoming,
     DateTime? createdAt,
+    _iu065e91.ReportKind? reportKind,
+    _i5iav6pq.ReportStatus? reportStatus,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -97,6 +119,8 @@ abstract class ContactCard
       'status': status.toJson(),
       'isIncoming': isIncoming,
       'createdAt': createdAt.toJson(),
+      if (reportKind != null) 'reportKind': reportKind?.toJson(),
+      if (reportStatus != null) 'reportStatus': reportStatus?.toJson(),
     };
   }
 
@@ -112,6 +136,8 @@ abstract class ContactCard
       'status': status.toJson(),
       'isIncoming': isIncoming,
       'createdAt': createdAt.toJson(),
+      if (reportKind != null) 'reportKind': reportKind?.toJson(),
+      if (reportStatus != null) 'reportStatus': reportStatus?.toJson(),
     };
   }
 
@@ -133,6 +159,8 @@ class _ContactCardImpl extends ContactCard {
     required _ivufa7lo.ContactStatus status,
     required bool isIncoming,
     required DateTime createdAt,
+    _iu065e91.ReportKind? reportKind,
+    _i5iav6pq.ReportStatus? reportStatus,
   }) : super._(
          id: id,
          reportId: reportId,
@@ -142,6 +170,8 @@ class _ContactCardImpl extends ContactCard {
          status: status,
          isIncoming: isIncoming,
          createdAt: createdAt,
+         reportKind: reportKind,
+         reportStatus: reportStatus,
        );
 
   /// Returns a shallow copy of this [ContactCard]
@@ -157,6 +187,8 @@ class _ContactCardImpl extends ContactCard {
     _ivufa7lo.ContactStatus? status,
     bool? isIncoming,
     DateTime? createdAt,
+    Object? reportKind = _Undefined,
+    Object? reportStatus = _Undefined,
   }) {
     return ContactCard(
       id: id ?? this.id,
@@ -167,6 +199,12 @@ class _ContactCardImpl extends ContactCard {
       status: status ?? this.status,
       isIncoming: isIncoming ?? this.isIncoming,
       createdAt: createdAt ?? this.createdAt,
+      reportKind: reportKind is _iu065e91.ReportKind?
+          ? reportKind
+          : this.reportKind,
+      reportStatus: reportStatus is _i5iav6pq.ReportStatus?
+          ? reportStatus
+          : this.reportStatus,
     );
   }
 }

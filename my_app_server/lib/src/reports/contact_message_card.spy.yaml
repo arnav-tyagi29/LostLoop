@@ -1,0 +1,7 @@
+class: ContactMessageCard
+fields:
+  id: int
+  requestId: int
+  message: String
+  isMine: bool
+  createdAt: DateTime

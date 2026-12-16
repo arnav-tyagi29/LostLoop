@@ -3,9 +3,11 @@ import 'package:serverpod_auth_idp_server/core.dart';
 
 import '../ai/ai_service.dart';
 import '../generated/protocol.dart';
+import 'report_mapper.dart';
 
 class ReportEndpoint extends Endpoint {
-  static const _ai = MockAiService();
+  static const matchCacheGroup = 'lostloop.matches';
+  static const _allowedExtensions = {'jpg', 'jpeg', 'png', 'webp'};
 
   @override
   bool get requireLogin => true;
@@ -14,8 +16,8 @@ class ReportEndpoint extends Endpoint {
     Session session,
     String fileExtension,
   ) async {
-    final extension = fileExtension.toLowerCase().replaceAll('.', '');
-    if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(extension)) {
+    final extension = fileExtension.toLowerCase().replaceAll('.', '').trim();
+    if (!_allowedExtensions.contains(extension)) {
       throw ArgumentError('Choose a JPG, PNG, or WebP image.');
     }
 
@@ -32,6 +34,61 @@ class ReportEndpoint extends Endpoint {
     );
   }
 
+  Future<AiReportDraft> analyzeUploadedPhoto(
+    Session session, {
+    required ReportKind kind,
+    required String photoPath,
+    String? hint,
+  }) async {
+    final ownerId = session.authenticated!.authUserId;
+    _assertOwnedPhotoPath(ownerId, photoPath);
+
+    final verified = await session.storage.verifyUpload(
+      storageId: 'private',
+      path: photoPath,
+    );
+    if (!verified) {
+      throw ArgumentError('The photo upload could not be verified.');
+    }
+
+    final data = await session.storage.retrieveFile(
+      storageId: 'private',
+      path: photoPath,
+    );
+
+    final bytes = data.buffer.asUint8List(
+      data.offsetInBytes,
+      data.lengthInBytes,
+    );
+    final ai = AiServiceFactory.forSession(session);
+    return ai.analyzePhoto(
+      kind: kind,
+      imageBytes: bytes,
+      mimeType: _mimeTypeForPath(photoPath),
+      hint: hint,
+    );
+  }
+
+  Future<AiReportDraft> assistDraft(
+    Session session, {
+    required ReportKind kind,
+    String? title,
+    String? description,
+    String? category,
+    String? color,
+    String? locationLabel,
+  }) async {
+    final ai = AiServiceFactory.forSession(session);
+    return ai.assistDescription(
+      kind: kind,
+      title: title,
+      description: description,
+      category: category,
+      color: color,
+      locationLabel: locationLabel,
+    );
+  }
+
   Future<ReportCard> create(
     Session session, {
     required ReportKind kind,
@@ -43,6 +100,7 @@ class ReportEndpoint extends Endpoint {
     DateTime? occurredAt,
     String? photoPath,
     String? proofDetail,
+    Map<String, String>? aiAttributes,
   }) async {
     final ownerId = session.authenticated!.authUserId;
     final cleanTitle = title.trim();
@@ -55,18 +113,35 @@ class ReportEndpoint extends Endpoint {
     }
 
     if (photoPath != null) {
-      if (!photoPath.startsWith('reports/$ownerId/')) {
-        throw ArgumentError(
-          'The uploaded photo does not belong to your account.',
-        );
-      }
+      _assertOwnedPhotoPath(ownerId, photoPath);
       final verified = await session.storage.verifyUpload(
         storageId: 'private',
         path: photoPath,
       );
-      if (!verified)
+      if (!verified) {
         throw ArgumentError('The photo upload could not be verified.');
+      }
     }
+
+    final cleanColor = _nullIfBlank(color);
+    final cleanLocation = _nullIfBlank(locationLabel);
+    final cleanProof = _nullIfBlank(proofDetail);
+
+    final ai = AiServiceFactory.forSession(session);
+    final embedding = await ai.embedText(
+      '$cleanTitle $cleanDescription $cleanCategory ${cleanColor ?? ''} ${cleanLocation ?? ''}',
+    );
+    final extracted = ai.extractAttributes(
+      title: cleanTitle,
+      description: cleanDescription,
+      category: cleanCategory,
+      color: cleanColor,
+      locationLabel: cleanLocation,
+    );
+    final mergedAttributes = <String, String>{
+      ...extracted,
+      ...?aiAttributes,
+    };
 
     final report = await ItemReport.db.insertRow(
       session,
@@ -76,57 +151,61 @@ class ReportEndpoint extends Endpoint {
         title: cleanTitle,
         description: cleanDescription,
         category: cleanCategory,
-        color: color?.trim().isEmpty ?? true ? null : color!.trim(),
-        locationLabel: locationLabel?.trim().isEmpty ?? true
-            ? null
-            : locationLabel!.trim(),
-        occurredAt: occurredAt,
+        color: cleanColor,
+        locationLabel: cleanLocation,
+        occurredAt: occurredAt?.toUtc(),
         photoPath: photoPath,
-        proofDetail: proofDetail?.trim().isEmpty ?? true
-            ? null
-            : proofDetail!.trim(),
+        proofDetail: cleanProof,
         status: ReportStatus.active,
-        embedding: _ai.embedText(
-          '$cleanTitle $cleanDescription $cleanCategory ${color ?? ''}',
-        ),
+        aiAttributes: mergedAttributes,
+        embedding: embedding,
       ),
     );
 
-    return _toCard(session, report);
+    await session.caches.local.invalidateGroup(matchCacheGroup);
+    return toReportCard(session, report);
   }
 
   Future<List<ReportCard>> browse(
     Session session, {
     ReportKind? kind,
     String? query,
+    String? category,
   }) async {
     final rows = kind == null
         ? await ItemReport.db.find(
             session,
             where: (t) => t.status.equals(ReportStatus.active),
             orderBy: (t) => t.createdAt.desc(),
-            limit: 60,
+            limit: 80,
           )
         : await ItemReport.db.find(
             session,
             where: (t) =>
                 t.status.equals(ReportStatus.active) & t.kind.equals(kind),
             orderBy: (t) => t.createdAt.desc(),
-            limit: 60,
+            limit: 80,
           );
 
     final ownerId = session.authenticated!.authUserId;
     final normalizedQuery = query?.trim().toLowerCase();
+    final normalizedCategory = category?.trim().toLowerCase();
     final filtered = rows.where((report) {
       if (report.ownerId == ownerId) return false;
+      if (normalizedCategory != null &&
+          normalizedCategory.isNotEmpty &&
+          report.category.toLowerCase() != normalizedCategory) {
+        return false;
+      }
       if (normalizedQuery == null || normalizedQuery.isEmpty) return true;
       final searchable =
-          '${report.title} ${report.description} ${report.category} ${report.color ?? ''}'
+          '${report.title} ${report.description} ${report.category} '
+                  '${report.color ?? ''} ${report.locationLabel ?? ''}'
               .toLowerCase();
       return searchable.contains(normalizedQuery);
     });
 
-    return [for (final report in filtered) await _toCard(session, report)];
+    return [for (final report in filtered) await toReportCard(session, report)];
   }
 
   Future<List<ReportCard>> mine(Session session) async {
@@ -135,43 +214,62 @@ class ReportEndpoint extends Endpoint {
       session,
       where: (t) => t.ownerId.equals(ownerId),
       orderBy: (t) => t.createdAt.desc(),
-      limit: 60,
+      limit: 80,
     );
-    return [for (final report in rows) await _toCard(session, report)];
+    return [for (final report in rows) await toReportCard(session, report)];
+  }
+
+  Future<String?> getProofDetail(Session session, int reportId) async {
+    final ownerId = session.authenticated!.authUserId;
+    final report = await ItemReport.db.findById(session, reportId);
+    if (report == null || report.ownerId != ownerId) {
+      return null;
+    }
+    return report.proofDetail;
+  }
+
+  Future<ReportCard?> updateStatus(
+    Session session,
+    int reportId,
+    ReportStatus status,
+  ) async {
+    final ownerId = session.authenticated!.authUserId;
+    final report = await ItemReport.db.findById(session, reportId);
+    if (report == null || report.ownerId != ownerId) {
+      return null;
+    }
+    final updated = await ItemReport.db.updateRow(
+      session,
+      report.copyWith(status: status),
+    );
+    await session.caches.local.invalidateGroup(matchCacheGroup);
+    return toReportCard(session, updated);
   }
 
   Future<bool> close(Session session, int reportId) async {
-    final ownerId = session.authenticated!.authUserId;
-    final report = await ItemReport.db.findById(session, reportId);
-    if (report == null || report.ownerId != ownerId) return false;
-    await ItemReport.db.updateRow(
-      session,
-      report.copyWith(status: ReportStatus.closed),
-    );
-    return true;
+    final updated = await updateStatus(session, reportId, ReportStatus.closed);
+    return updated != null;
   }
 
-  Future<ReportCard> _toCard(Session session, ItemReport report) async {
-    String? photoUrl;
-    final photoPath = report.photoPath;
-    if (photoPath != null) {
-      final url = await session.storage.temporaryDownloadUrl(
-        storageId: 'private',
-        path: photoPath,
+  void _assertOwnedPhotoPath(UuidValue ownerId, String photoPath) {
+    if (!photoPath.startsWith('reports/$ownerId/') ||
+        photoPath.contains('..')) {
+      throw ArgumentError(
+        'The uploaded photo does not belong to your account.',
       );
-      photoUrl = url.toString();
     }
+  }
 
-    return ReportCard(
-      id: report.id!,
-      kind: report.kind,
-      title: report.title,
-      description: report.description,
-      category: report.category,
-      color: report.color,
-      locationLabel: report.locationLabel,
-      photoUrl: photoUrl,
-      createdAt: report.createdAt,
-    );
+  String _mimeTypeForPath(String path) {
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.png')) return 'image/png';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    return 'image/jpeg';
+  }
+
+  String? _nullIfBlank(String? value) {
+    if (value == null) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }

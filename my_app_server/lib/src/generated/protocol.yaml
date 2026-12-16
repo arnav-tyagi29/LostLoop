@@ -19,11 +19,17 @@ contact:
   - send:
   - listMine:
   - respond:
+  - listMessages:
+  - sendMessage:
 match:
   - suggestions:
 report:
   - getUploadTarget:
+  - analyzeUploadedPhoto:
+  - assistDraft:
   - create:
   - browse:
   - mine:
+  - getProofDetail:
+  - updateStatus:
   - close:

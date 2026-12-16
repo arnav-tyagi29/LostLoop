@@ -1,0 +1,10 @@
+class: ContactMessage
+table: contact_message
+fields:
+  requestId: int
+  senderId: UuidValue?, scope=serverOnly
+  message: String
+  createdAt: DateTime, default=now
+indexes:
+  contact_message_request_idx:
+    fields: requestId, createdAt
