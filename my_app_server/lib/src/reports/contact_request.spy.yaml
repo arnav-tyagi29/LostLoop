@@ -1,0 +1,10 @@
+class: ContactRequest
+table: contact_request
+fields:
+  reportId: int
+  requesterId: UuidValue?, scope=serverOnly
+  recipientId: UuidValue?, scope=serverOnly
+  message: String
+  reply: String?
+  status: ContactStatus
+  createdAt: DateTime, default=now

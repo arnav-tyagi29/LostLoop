@@ -1,0 +1,17 @@
+class: ItemReport
+table: item_report
+fields:
+  ownerId: UuidValue?, scope=serverOnly
+  kind: ReportKind
+  title: String
+  description: String
+  category: String
+  color: String?
+  locationLabel: String?
+  occurredAt: DateTime?
+  photoPath: String?, scope=serverOnly
+  proofDetail: String?, scope=serverOnly
+  status: ReportStatus
+  createdAt: DateTime, default=now
+  aiAttributes: Map<String, String>?, scope=serverOnly
+  embedding: List<double>?, scope=serverOnly

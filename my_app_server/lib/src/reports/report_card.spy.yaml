@@ -1,0 +1,11 @@
+class: ReportCard
+fields:
+  id: int
+  kind: ReportKind
+  title: String
+  description: String
+  category: String
+  color: String?
+  locationLabel: String?
+  photoUrl: String?
+  createdAt: DateTime

@@ -11,13 +11,37 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_app_client/src/protocol/reports/contact_card.dart'
+    as _ieyzzu0f;
+import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
+    as _iejja9ok;
+import 'package:my_app_client/src/protocol/reports/report_card.dart'
+    as _idbya93x;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'reports/contact_card.dart' as _i6fgqimh;
+import 'reports/contact_request.dart' as _ig7l4kzb;
+import 'reports/contact_status.dart' as _in52iebb;
+import 'reports/item_report.dart' as _im21b726;
+import 'reports/match_suggestion.dart' as _iuzgn2jl;
+import 'reports/report_card.dart' as _im4h5yez;
+import 'reports/report_kind.dart' as _i05h2kcj;
+import 'reports/report_status.dart' as _ie09c4o9;
+import 'reports/report_upload_target.dart' as _irpzm3li;
 export 'greetings/greeting.dart';
+export 'reports/contact_card.dart';
+export 'reports/contact_request.dart';
+export 'reports/contact_status.dart';
+export 'reports/item_report.dart';
+export 'reports/match_suggestion.dart';
+export 'reports/report_card.dart';
+export 'reports/report_kind.dart';
+export 'reports/report_status.dart';
+export 'reports/report_upload_target.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -34,13 +58,45 @@ class Protocol extends _isc.SerializationManager
         this,
         types: const [
           _isc.getType<_izw8z7ou.Greeting>,
+          _isc.getType<_i6fgqimh.ContactCard>,
+          _isc.getType<_ig7l4kzb.ContactRequest>,
+          _isc.getType<_in52iebb.ContactStatus>,
+          _isc.getType<_im21b726.ItemReport>,
+          _isc.getType<_iuzgn2jl.MatchSuggestion>,
+          _isc.getType<_im4h5yez.ReportCard>,
+          _isc.getType<_i05h2kcj.ReportKind>,
+          _isc.getType<_ie09c4o9.ReportStatus>,
+          _isc.getType<_irpzm3li.ReportUploadTarget>,
           _isc.getType<_izw8z7ou.Greeting?>,
+          _isc.getType<_i6fgqimh.ContactCard?>,
+          _isc.getType<_ig7l4kzb.ContactRequest?>,
+          _isc.getType<_in52iebb.ContactStatus?>,
+          _isc.getType<_im21b726.ItemReport?>,
+          _isc.getType<_iuzgn2jl.MatchSuggestion?>,
+          _isc.getType<_im4h5yez.ReportCard?>,
+          _isc.getType<_i05h2kcj.ReportKind?>,
+          _isc.getType<_ie09c4o9.ReportStatus?>,
+          _isc.getType<_irpzm3li.ReportUploadTarget?>,
+          _isc.getType<List<_ieyzzu0f.ContactCard>>,
+          _isc.getType<List<_iejja9ok.MatchSuggestion>>,
+          _isc.getType<List<_idbya93x.ReportCard>>,
         ],
         modules: const [
           _iaic.Protocol.new,
           _iacc.Protocol.new,
         ],
-        classNames: const ['Greeting'],
+        classNames: const [
+          'Greeting',
+          'ContactCard',
+          'ContactRequest',
+          'ContactStatus',
+          'ItemReport',
+          'MatchSuggestion',
+          'ReportCard',
+          'ReportKind',
+          'ReportStatus',
+          'ReportUploadTarget',
+        ],
       );
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -70,8 +126,84 @@ class Protocol extends _isc.SerializationManager
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _i6fgqimh.ContactCard) {
+      return _i6fgqimh.ContactCard.fromJson(data) as T;
+    }
+    if (t == _ig7l4kzb.ContactRequest) {
+      return _ig7l4kzb.ContactRequest.fromJson(data) as T;
+    }
+    if (t == _in52iebb.ContactStatus) {
+      return _in52iebb.ContactStatus.fromJson(data) as T;
+    }
+    if (t == _im21b726.ItemReport) {
+      return _im21b726.ItemReport.fromJson(data) as T;
+    }
+    if (t == _iuzgn2jl.MatchSuggestion) {
+      return _iuzgn2jl.MatchSuggestion.fromJson(data) as T;
+    }
+    if (t == _im4h5yez.ReportCard) {
+      return _im4h5yez.ReportCard.fromJson(data) as T;
+    }
+    if (t == _i05h2kcj.ReportKind) {
+      return _i05h2kcj.ReportKind.fromJson(data) as T;
+    }
+    if (t == _ie09c4o9.ReportStatus) {
+      return _ie09c4o9.ReportStatus.fromJson(data) as T;
+    }
+    if (t == _irpzm3li.ReportUploadTarget) {
+      return _irpzm3li.ReportUploadTarget.fromJson(data) as T;
+    }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i6fgqimh.ContactCard?>()) {
+      return (data != null ? _i6fgqimh.ContactCard.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ig7l4kzb.ContactRequest?>()) {
+      return (data != null ? _ig7l4kzb.ContactRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_in52iebb.ContactStatus?>()) {
+      return (data != null ? _in52iebb.ContactStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_im21b726.ItemReport?>()) {
+      return (data != null ? _im21b726.ItemReport.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iuzgn2jl.MatchSuggestion?>()) {
+      return (data != null ? _iuzgn2jl.MatchSuggestion.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_im4h5yez.ReportCard?>()) {
+      return (data != null ? _im4h5yez.ReportCard.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i05h2kcj.ReportKind?>()) {
+      return (data != null ? _i05h2kcj.ReportKind.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ie09c4o9.ReportStatus?>()) {
+      return (data != null ? _ie09c4o9.ReportStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_irpzm3li.ReportUploadTarget?>()) {
+      return (data != null ? _irpzm3li.ReportUploadTarget.fromJson(data) : null)
+          as T;
+    }
+    if (t == List<_ieyzzu0f.ContactCard>) {
+      return (data as List)
+              .map((e) => deserialize<_ieyzzu0f.ContactCard>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_iejja9ok.MatchSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_iejja9ok.MatchSuggestion>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_idbya93x.ReportCard>) {
+      return (data as List)
+              .map((e) => deserialize<_idbya93x.ReportCard>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -89,6 +221,15 @@ class Protocol extends _isc.SerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _izw8z7ou.Greeting => 'Greeting',
+      _i6fgqimh.ContactCard => 'ContactCard',
+      _ig7l4kzb.ContactRequest => 'ContactRequest',
+      _in52iebb.ContactStatus => 'ContactStatus',
+      _im21b726.ItemReport => 'ItemReport',
+      _iuzgn2jl.MatchSuggestion => 'MatchSuggestion',
+      _im4h5yez.ReportCard => 'ReportCard',
+      _i05h2kcj.ReportKind => 'ReportKind',
+      _ie09c4o9.ReportStatus => 'ReportStatus',
+      _irpzm3li.ReportUploadTarget => 'ReportUploadTarget',
       _ => null,
     };
   }
@@ -105,6 +246,24 @@ class Protocol extends _isc.SerializationManager
     switch (data) {
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i6fgqimh.ContactCard():
+        return 'ContactCard';
+      case _ig7l4kzb.ContactRequest():
+        return 'ContactRequest';
+      case _in52iebb.ContactStatus():
+        return 'ContactStatus';
+      case _im21b726.ItemReport():
+        return 'ItemReport';
+      case _iuzgn2jl.MatchSuggestion():
+        return 'MatchSuggestion';
+      case _im4h5yez.ReportCard():
+        return 'ReportCard';
+      case _i05h2kcj.ReportKind():
+        return 'ReportKind';
+      case _ie09c4o9.ReportStatus():
+        return 'ReportStatus';
+      case _irpzm3li.ReportUploadTarget():
+        return 'ReportUploadTarget';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -129,6 +288,33 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'ContactCard') {
+      return deserialize<_i6fgqimh.ContactCard>(data['data']);
+    }
+    if (dataClassName == 'ContactRequest') {
+      return deserialize<_ig7l4kzb.ContactRequest>(data['data']);
+    }
+    if (dataClassName == 'ContactStatus') {
+      return deserialize<_in52iebb.ContactStatus>(data['data']);
+    }
+    if (dataClassName == 'ItemReport') {
+      return deserialize<_im21b726.ItemReport>(data['data']);
+    }
+    if (dataClassName == 'MatchSuggestion') {
+      return deserialize<_iuzgn2jl.MatchSuggestion>(data['data']);
+    }
+    if (dataClassName == 'ReportCard') {
+      return deserialize<_im4h5yez.ReportCard>(data['data']);
+    }
+    if (dataClassName == 'ReportKind') {
+      return deserialize<_i05h2kcj.ReportKind>(data['data']);
+    }
+    if (dataClassName == 'ReportStatus') {
+      return deserialize<_ie09c4o9.ReportStatus>(data['data']);
+    }
+    if (dataClassName == 'ReportUploadTarget') {
+      return deserialize<_irpzm3li.ReportUploadTarget>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

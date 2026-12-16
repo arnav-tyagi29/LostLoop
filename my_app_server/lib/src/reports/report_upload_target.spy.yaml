@@ -1,0 +1,4 @@
+class: ReportUploadTarget
+fields:
+  path: String
+  uploadDescription: String

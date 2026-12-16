@@ -11,6 +11,12 @@
 // ignore_for_file: dead_code, unnecessary_type_check
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_app_server/src/generated/reports/contact_card.dart'
+    as _ienbj6nk;
+import 'package:my_app_server/src/generated/reports/match_suggestion.dart'
+    as _i1zbi6y2;
+import 'package:my_app_server/src/generated/reports/report_card.dart'
+    as _io1yqlcf;
 import 'package:serverpod/protocol.dart' as _isp;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
@@ -18,7 +24,25 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'reports/contact_card.dart' as _i6fgqimh;
+import 'reports/contact_request.dart' as _ig7l4kzb;
+import 'reports/contact_status.dart' as _in52iebb;
+import 'reports/item_report.dart' as _im21b726;
+import 'reports/match_suggestion.dart' as _iuzgn2jl;
+import 'reports/report_card.dart' as _im4h5yez;
+import 'reports/report_kind.dart' as _i05h2kcj;
+import 'reports/report_status.dart' as _ie09c4o9;
+import 'reports/report_upload_target.dart' as _irpzm3li;
 export 'greetings/greeting.dart';
+export 'reports/contact_card.dart';
+export 'reports/contact_request.dart';
+export 'reports/contact_status.dart';
+export 'reports/item_report.dart';
+export 'reports/match_suggestion.dart';
+export 'reports/report_card.dart';
+export 'reports/report_kind.dart';
+export 'reports/report_status.dart';
+export 'reports/report_upload_target.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -34,14 +58,50 @@ class Protocol extends _is.DatabaseSerializationManager
         this,
         types: const [
           _is.getType<_izw8z7ou.Greeting>,
+          _is.getType<_i6fgqimh.ContactCard>,
+          _is.getType<_ig7l4kzb.ContactRequest>,
+          _is.getType<_in52iebb.ContactStatus>,
+          _is.getType<_im21b726.ItemReport>,
+          _is.getType<_iuzgn2jl.MatchSuggestion>,
+          _is.getType<_im4h5yez.ReportCard>,
+          _is.getType<_i05h2kcj.ReportKind>,
+          _is.getType<_ie09c4o9.ReportStatus>,
+          _is.getType<_irpzm3li.ReportUploadTarget>,
           _is.getType<_izw8z7ou.Greeting?>,
+          _is.getType<_i6fgqimh.ContactCard?>,
+          _is.getType<_ig7l4kzb.ContactRequest?>,
+          _is.getType<_in52iebb.ContactStatus?>,
+          _is.getType<_im21b726.ItemReport?>,
+          _is.getType<_iuzgn2jl.MatchSuggestion?>,
+          _is.getType<_im4h5yez.ReportCard?>,
+          _is.getType<_i05h2kcj.ReportKind?>,
+          _is.getType<_ie09c4o9.ReportStatus?>,
+          _is.getType<_irpzm3li.ReportUploadTarget?>,
+          _is.getType<Map<String, String>>,
+          _is.getType<Map<String, String>?>,
+          _is.getType<List<double>>,
+          _is.getType<List<double>?>,
+          _is.getType<List<_ienbj6nk.ContactCard>>,
+          _is.getType<List<_i1zbi6y2.MatchSuggestion>>,
+          _is.getType<List<_io1yqlcf.ReportCard>>,
         ],
         modules: const [
           _iais.Protocol.new,
           _iacs.Protocol.new,
           _isp.Protocol.new,
         ],
-        classNames: const ['Greeting'],
+        classNames: const [
+          'Greeting',
+          'ContactCard',
+          'ContactRequest',
+          'ContactStatus',
+          'ItemReport',
+          'MatchSuggestion',
+          'ReportCard',
+          'ReportKind',
+          'ReportStatus',
+          'ReportUploadTarget',
+        ],
       );
 
   static List<_isp.TableDefinition> get targetTableDefinitions => [
@@ -51,7 +111,172 @@ class Protocol extends _is.DatabaseSerializationManager
     ..._isp.Protocol.targetTableDefinitions,
   ];
 
-  static List<_isp.TableDefinition> get _ownTableDefinitions => [];
+  static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'contact_request',
+      dartName: 'ContactRequest',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reportId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'requesterId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'recipientId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'message',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'reply',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ContactStatus',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'item_report',
+      dartName: 'ItemReport',
+      schema: 'public',
+      module: 'my_app',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'ownerId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: true,
+          dartType: 'UuidValue?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'kind',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ReportKind',
+        ),
+        _isp.ColumnDefinition(
+          name: 'title',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'description',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'category',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'color',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'locationLabel',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'occurredAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'photoPath',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'proofDetail',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:ReportStatus',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+        _isp.ColumnDefinition(
+          name: 'aiAttributes',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'Map<String,String>?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'embedding',
+          columnType: _isp.ColumnType.json,
+          isNullable: true,
+          dartType: 'List<double>?',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [],
+      managed: true,
+    ),
+  ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
       _is.ProtocolDeserialization.readClassName(data);
@@ -80,8 +305,108 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _i6fgqimh.ContactCard) {
+      return _i6fgqimh.ContactCard.fromJson(data) as T;
+    }
+    if (t == _ig7l4kzb.ContactRequest) {
+      return _ig7l4kzb.ContactRequest.fromJson(data) as T;
+    }
+    if (t == _in52iebb.ContactStatus) {
+      return _in52iebb.ContactStatus.fromJson(data) as T;
+    }
+    if (t == _im21b726.ItemReport) {
+      return _im21b726.ItemReport.fromJson(data) as T;
+    }
+    if (t == _iuzgn2jl.MatchSuggestion) {
+      return _iuzgn2jl.MatchSuggestion.fromJson(data) as T;
+    }
+    if (t == _im4h5yez.ReportCard) {
+      return _im4h5yez.ReportCard.fromJson(data) as T;
+    }
+    if (t == _i05h2kcj.ReportKind) {
+      return _i05h2kcj.ReportKind.fromJson(data) as T;
+    }
+    if (t == _ie09c4o9.ReportStatus) {
+      return _ie09c4o9.ReportStatus.fromJson(data) as T;
+    }
+    if (t == _irpzm3li.ReportUploadTarget) {
+      return _irpzm3li.ReportUploadTarget.fromJson(data) as T;
+    }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i6fgqimh.ContactCard?>()) {
+      return (data != null ? _i6fgqimh.ContactCard.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ig7l4kzb.ContactRequest?>()) {
+      return (data != null ? _ig7l4kzb.ContactRequest.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_in52iebb.ContactStatus?>()) {
+      return (data != null ? _in52iebb.ContactStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_im21b726.ItemReport?>()) {
+      return (data != null ? _im21b726.ItemReport.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iuzgn2jl.MatchSuggestion?>()) {
+      return (data != null ? _iuzgn2jl.MatchSuggestion.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_im4h5yez.ReportCard?>()) {
+      return (data != null ? _im4h5yez.ReportCard.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i05h2kcj.ReportKind?>()) {
+      return (data != null ? _i05h2kcj.ReportKind.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ie09c4o9.ReportStatus?>()) {
+      return (data != null ? _ie09c4o9.ReportStatus.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_irpzm3li.ReportUploadTarget?>()) {
+      return (data != null ? _irpzm3li.ReportUploadTarget.fromJson(data) : null)
+          as T;
+    }
+    if (t == Map<String, String>) {
+      return (data as Map).map(
+            (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
+          )
+          as T;
+    }
+    if (t == _is.getType<Map<String, String>?>()) {
+      return (data != null
+              ? (data as Map).map(
+                  (k, v) =>
+                      MapEntry(deserialize<String>(k), deserialize<String>(v)),
+                )
+              : null)
+          as T;
+    }
+    if (t == List<double>) {
+      return (data as List).map((e) => deserialize<double>(e)).toList() as T;
+    }
+    if (t == _is.getType<List<double>?>()) {
+      return (data != null
+              ? (data as List).map((e) => deserialize<double>(e)).toList()
+              : null)
+          as T;
+    }
+    if (t == List<_ienbj6nk.ContactCard>) {
+      return (data as List)
+              .map((e) => deserialize<_ienbj6nk.ContactCard>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i1zbi6y2.MatchSuggestion>) {
+      return (data as List)
+              .map((e) => deserialize<_i1zbi6y2.MatchSuggestion>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_io1yqlcf.ReportCard>) {
+      return (data as List)
+              .map((e) => deserialize<_io1yqlcf.ReportCard>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -99,6 +424,15 @@ class Protocol extends _is.DatabaseSerializationManager
   static String? getClassNameForType(Type type) {
     return switch (type) {
       _izw8z7ou.Greeting => 'Greeting',
+      _i6fgqimh.ContactCard => 'ContactCard',
+      _ig7l4kzb.ContactRequest => 'ContactRequest',
+      _in52iebb.ContactStatus => 'ContactStatus',
+      _im21b726.ItemReport => 'ItemReport',
+      _iuzgn2jl.MatchSuggestion => 'MatchSuggestion',
+      _im4h5yez.ReportCard => 'ReportCard',
+      _i05h2kcj.ReportKind => 'ReportKind',
+      _ie09c4o9.ReportStatus => 'ReportStatus',
+      _irpzm3li.ReportUploadTarget => 'ReportUploadTarget',
       _ => null,
     };
   }
@@ -115,6 +449,24 @@ class Protocol extends _is.DatabaseSerializationManager
     switch (data) {
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _i6fgqimh.ContactCard():
+        return 'ContactCard';
+      case _ig7l4kzb.ContactRequest():
+        return 'ContactRequest';
+      case _in52iebb.ContactStatus():
+        return 'ContactStatus';
+      case _im21b726.ItemReport():
+        return 'ItemReport';
+      case _iuzgn2jl.MatchSuggestion():
+        return 'MatchSuggestion';
+      case _im4h5yez.ReportCard():
+        return 'ReportCard';
+      case _i05h2kcj.ReportKind():
+        return 'ReportKind';
+      case _ie09c4o9.ReportStatus():
+        return 'ReportStatus';
+      case _irpzm3li.ReportUploadTarget():
+        return 'ReportUploadTarget';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -143,6 +495,33 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'ContactCard') {
+      return deserialize<_i6fgqimh.ContactCard>(data['data']);
+    }
+    if (dataClassName == 'ContactRequest') {
+      return deserialize<_ig7l4kzb.ContactRequest>(data['data']);
+    }
+    if (dataClassName == 'ContactStatus') {
+      return deserialize<_in52iebb.ContactStatus>(data['data']);
+    }
+    if (dataClassName == 'ItemReport') {
+      return deserialize<_im21b726.ItemReport>(data['data']);
+    }
+    if (dataClassName == 'MatchSuggestion') {
+      return deserialize<_iuzgn2jl.MatchSuggestion>(data['data']);
+    }
+    if (dataClassName == 'ReportCard') {
+      return deserialize<_im4h5yez.ReportCard>(data['data']);
+    }
+    if (dataClassName == 'ReportKind') {
+      return deserialize<_i05h2kcj.ReportKind>(data['data']);
+    }
+    if (dataClassName == 'ReportStatus') {
+      return deserialize<_ie09c4o9.ReportStatus>(data['data']);
+    }
+    if (dataClassName == 'ReportUploadTarget') {
+      return deserialize<_irpzm3li.ReportUploadTarget>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
@@ -189,6 +568,12 @@ class Protocol extends _is.DatabaseSerializationManager
       if (table != null) {
         return table;
       }
+    }
+    switch (t) {
+      case _ig7l4kzb.ContactRequest:
+        return _ig7l4kzb.ContactRequest.t;
+      case _im21b726.ItemReport:
+        return _im21b726.ItemReport.t;
     }
     return null;
   }

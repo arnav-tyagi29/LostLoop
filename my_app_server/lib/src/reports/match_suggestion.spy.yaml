@@ -1,0 +1,5 @@
+class: MatchSuggestion
+fields:
+  report: ReportCard
+  score: double
+  explanation: String

@@ -1,0 +1,4 @@
+enum: ReportKind
+values:
+  - lost
+  - found

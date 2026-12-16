@@ -14,6 +14,16 @@ import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:my_app_client/src/protocol/greetings/greeting.dart'
     as _i7zoypt3;
+import 'package:my_app_client/src/protocol/reports/contact_card.dart'
+    as _ieyzzu0f;
+import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
+    as _iejja9ok;
+import 'package:my_app_client/src/protocol/reports/report_card.dart'
+    as _idbya93x;
+import 'package:my_app_client/src/protocol/reports/report_kind.dart'
+    as _iegrh7sg;
+import 'package:my_app_client/src/protocol/reports/report_upload_target.dart'
+    as _iyituu7x;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -370,6 +380,129 @@ class EndpointGreeting extends _isc.EndpointRef {
       );
 }
 
+/// {@category Endpoint}
+class EndpointContact extends _isc.EndpointRef {
+  EndpointContact(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'contact';
+
+  _ida.Future<_ieyzzu0f.ContactCard> send({
+    required int reportId,
+    required String message,
+  }) => caller.callServerEndpoint<_ieyzzu0f.ContactCard>(
+    'contact',
+    'send',
+    {
+      'reportId': reportId,
+      'message': message,
+    },
+  );
+
+  _ida.Future<List<_ieyzzu0f.ContactCard>> listMine() =>
+      caller.callServerEndpoint<List<_ieyzzu0f.ContactCard>>(
+        'contact',
+        'listMine',
+        {},
+      );
+
+  _ida.Future<_ieyzzu0f.ContactCard> respond({
+    required int requestId,
+    required bool accept,
+    required String reply,
+  }) => caller.callServerEndpoint<_ieyzzu0f.ContactCard>(
+    'contact',
+    'respond',
+    {
+      'requestId': requestId,
+      'accept': accept,
+      'reply': reply,
+    },
+  );
+}
+
+/// {@category Endpoint}
+class EndpointMatch extends _isc.EndpointRef {
+  EndpointMatch(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'match';
+
+  _ida.Future<List<_iejja9ok.MatchSuggestion>> suggestions(int reportId) =>
+      caller.callServerEndpoint<List<_iejja9ok.MatchSuggestion>>(
+        'match',
+        'suggestions',
+        {'reportId': reportId},
+      );
+}
+
+/// {@category Endpoint}
+class EndpointReport extends _isc.EndpointRef {
+  EndpointReport(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'report';
+
+  _ida.Future<_iyituu7x.ReportUploadTarget> getUploadTarget(
+    String fileExtension,
+  ) => caller.callServerEndpoint<_iyituu7x.ReportUploadTarget>(
+    'report',
+    'getUploadTarget',
+    {'fileExtension': fileExtension},
+  );
+
+  _ida.Future<_idbya93x.ReportCard> create({
+    required _iegrh7sg.ReportKind kind,
+    required String title,
+    required String description,
+    required String category,
+    String? color,
+    String? locationLabel,
+    DateTime? occurredAt,
+    String? photoPath,
+    String? proofDetail,
+  }) => caller.callServerEndpoint<_idbya93x.ReportCard>(
+    'report',
+    'create',
+    {
+      'kind': kind,
+      'title': title,
+      'description': description,
+      'category': category,
+      'color': color,
+      'locationLabel': locationLabel,
+      'occurredAt': occurredAt,
+      'photoPath': photoPath,
+      'proofDetail': proofDetail,
+    },
+  );
+
+  _ida.Future<List<_idbya93x.ReportCard>> browse({
+    _iegrh7sg.ReportKind? kind,
+    String? query,
+  }) => caller.callServerEndpoint<List<_idbya93x.ReportCard>>(
+    'report',
+    'browse',
+    {
+      'kind': kind,
+      'query': query,
+    },
+  );
+
+  _ida.Future<List<_idbya93x.ReportCard>> mine() =>
+      caller.callServerEndpoint<List<_idbya93x.ReportCard>>(
+        'report',
+        'mine',
+        {},
+      );
+
+  _ida.Future<bool> close(int reportId) => caller.callServerEndpoint<bool>(
+    'report',
+    'close',
+    {'reportId': reportId},
+  );
+}
+
 class Modules {
   Modules(Client client) : _client = client;
 
@@ -414,6 +547,12 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
+  late final EndpointContact contact = EndpointContact(this);
+
+  late final EndpointMatch match = EndpointMatch(this);
+
+  late final EndpointReport report = EndpointReport(this);
+
   late final Modules modules = Modules(this);
 
   @override
@@ -421,6 +560,9 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'greeting': greeting,
+    'contact': contact,
+    'match': match,
+    'report': report,
   };
 
   @override

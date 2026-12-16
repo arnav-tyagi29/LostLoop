@@ -10,6 +10,8 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:my_app_server/src/generated/reports/report_kind.dart'
+    as _ipo5dci3;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -18,6 +20,9 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
+import '../reports/contact_endpoint.dart' as _i7j4hl2d;
+import '../reports/match_endpoint.dart' as _iutx8a66;
+import '../reports/report_endpoint.dart' as _iqte9uvc;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -48,6 +53,24 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'greeting',
+          null,
+        ),
+      'contact': _i7j4hl2d.ContactEndpoint()
+        ..initialize(
+          server,
+          'contact',
+          null,
+        ),
+      'match': _iutx8a66.MatchEndpoint()
+        ..initialize(
+          server,
+          'match',
+          null,
+        ),
+      'report': _iqte9uvc.ReportEndpoint()
+        ..initialize(
+          server,
+          'report',
           null,
         ),
     };
@@ -366,6 +389,250 @@ class Endpoints extends _is.EndpointDispatch {
                   (endpoints['greeting'] as _il624ik7.GreetingEndpoint).hello(
                     session,
                     params['name'],
+                  ),
+        ),
+      },
+    );
+    connectors['contact'] = _is.EndpointConnector(
+      name: 'contact',
+      endpoint: endpoints['contact']!,
+      methodConnectors: {
+        'send': _is.MethodConnector(
+          name: 'send',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'message': _is.ParameterDescription(
+              name: 'message',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['contact'] as _i7j4hl2d.ContactEndpoint).send(
+                    session,
+                    reportId: params['reportId'],
+                    message: params['message'],
+                  ),
+        ),
+        'listMine': _is.MethodConnector(
+          name: 'listMine',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['contact'] as _i7j4hl2d.ContactEndpoint)
+                  .listMine(session),
+        ),
+        'respond': _is.MethodConnector(
+          name: 'respond',
+          params: {
+            'requestId': _is.ParameterDescription(
+              name: 'requestId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'accept': _is.ParameterDescription(
+              name: 'accept',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+            'reply': _is.ParameterDescription(
+              name: 'reply',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['contact'] as _i7j4hl2d.ContactEndpoint).respond(
+                    session,
+                    requestId: params['requestId'],
+                    accept: params['accept'],
+                    reply: params['reply'],
+                  ),
+        ),
+      },
+    );
+    connectors['match'] = _is.EndpointConnector(
+      name: 'match',
+      endpoint: endpoints['match']!,
+      methodConnectors: {
+        'suggestions': _is.MethodConnector(
+          name: 'suggestions',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['match'] as _iutx8a66.MatchEndpoint).suggestions(
+                    session,
+                    params['reportId'],
+                  ),
+        ),
+      },
+    );
+    connectors['report'] = _is.EndpointConnector(
+      name: 'report',
+      endpoint: endpoints['report']!,
+      methodConnectors: {
+        'getUploadTarget': _is.MethodConnector(
+          name: 'getUploadTarget',
+          params: {
+            'fileExtension': _is.ParameterDescription(
+              name: 'fileExtension',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint)
+                  .getUploadTarget(
+                    session,
+                    params['fileExtension'],
+                  ),
+        ),
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_ipo5dci3.ReportKind>(),
+              nullable: false,
+            ),
+            'title': _is.ParameterDescription(
+              name: 'title',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'description': _is.ParameterDescription(
+              name: 'description',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'category': _is.ParameterDescription(
+              name: 'category',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'color': _is.ParameterDescription(
+              name: 'color',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'locationLabel': _is.ParameterDescription(
+              name: 'locationLabel',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'occurredAt': _is.ParameterDescription(
+              name: 'occurredAt',
+              type: _is.getType<DateTime?>(),
+              nullable: true,
+            ),
+            'photoPath': _is.ParameterDescription(
+              name: 'photoPath',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'proofDetail': _is.ParameterDescription(
+              name: 'proofDetail',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['report'] as _iqte9uvc.ReportEndpoint).create(
+                    session,
+                    kind: params['kind'],
+                    title: params['title'],
+                    description: params['description'],
+                    category: params['category'],
+                    color: params['color'],
+                    locationLabel: params['locationLabel'],
+                    occurredAt: params['occurredAt'],
+                    photoPath: params['photoPath'],
+                    proofDetail: params['proofDetail'],
+                  ),
+        ),
+        'browse': _is.MethodConnector(
+          name: 'browse',
+          params: {
+            'kind': _is.ParameterDescription(
+              name: 'kind',
+              type: _is.getType<_ipo5dci3.ReportKind?>(),
+              nullable: true,
+            ),
+            'query': _is.ParameterDescription(
+              name: 'query',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['report'] as _iqte9uvc.ReportEndpoint).browse(
+                    session,
+                    kind: params['kind'],
+                    query: params['query'],
+                  ),
+        ),
+        'mine': _is.MethodConnector(
+          name: 'mine',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['report'] as _iqte9uvc.ReportEndpoint).mine(
+                session,
+              ),
+        ),
+        'close': _is.MethodConnector(
+          name: 'close',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['report'] as _iqte9uvc.ReportEndpoint).close(
+                    session,
+                    params['reportId'],
                   ),
         ),
       },

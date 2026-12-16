@@ -1,8 +1,13 @@
 // Serverpod's Flutter packages still build on package:flutter/material.dart.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:my_app_client/my_app_client.dart';
 
+import 'browse_screen.dart';
 import 'home_screen.dart';
+import 'match_screen.dart';
+import 'report_form_screen.dart';
+import 'updates_screen.dart';
 
 const _forest = Color(0xFF245C4B);
 const _ink = Color(0xFF18231F);
@@ -19,6 +24,7 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  int _refreshKey = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -31,21 +37,14 @@ class _AppShellState extends State<AppShell> {
               child: IndexedStack(
                 index: _selectedIndex,
                 children: [
-                  HomeScreen(onBrowseTap: () => _selectTab(1)),
-                  const _EmptyTab(
-                    eyebrow: 'THE COMMUNITY BOARD',
-                    title: 'Find something familiar.',
-                    description:
-                        'Lost and found reports from your community will appear here.',
-                    icon: Icons.travel_explore_rounded,
+                  HomeScreen(
+                    key: ValueKey('home-$_refreshKey'),
+                    onBrowseTap: () => _selectTab(1),
+                    onCreateReport: _openCreateReport,
+                    onMatchesTap: _openMatches,
                   ),
-                  const _EmptyTab(
-                    eyebrow: 'YOUR UPDATES',
-                    title: 'Your loop starts here.',
-                    description:
-                        'Match suggestions, replies, and item updates will collect here.',
-                    icon: Icons.notifications_none_rounded,
-                  ),
+                  BrowseScreen(key: ValueKey('browse-$_refreshKey')),
+                  UpdatesScreen(key: ValueKey('updates-$_refreshKey')),
                 ],
               ),
             ),
@@ -78,6 +77,21 @@ class _AppShellState extends State<AppShell> {
 
   void _selectTab(int index) {
     setState(() => _selectedIndex = index);
+  }
+
+  Future<void> _openCreateReport(ReportKind kind) async {
+    final created = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => ReportFormScreen(kind: kind)),
+    );
+    if (created == true && mounted) {
+      setState(() => _refreshKey++);
+    }
+  }
+
+  Future<void> _openMatches(ReportCard report) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => MatchScreen(report: report)),
+    );
   }
 }
 
@@ -161,73 +175,6 @@ class _BrandHeader extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _EmptyTab extends StatelessWidget {
-  const _EmptyTab({
-    required this.eyebrow,
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-
-  final String eyebrow;
-  final String title;
-  final String description;
-  final IconData icon;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 24, 28, 56),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE9EFE9),
-                  borderRadius: BorderRadius.circular(27),
-                ),
-                child: Icon(icon, color: _forest, size: 34),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                eyebrow,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: _forest,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.35,
-                ),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.7,
-                ),
-              ),
-              const SizedBox(height: 9),
-              Text(
-                description,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _muted,
-                  height: 1.5,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

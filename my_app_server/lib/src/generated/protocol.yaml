@@ -15,3 +15,15 @@ jwtRefresh:
   - refreshAccessToken:
 greeting:
   - hello:
+contact:
+  - send:
+  - listMine:
+  - respond:
+match:
+  - suggestions:
+report:
+  - getUploadTarget:
+  - create:
+  - browse:
+  - mine:
+  - close:

@@ -2,6 +2,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:my_app_client/my_app_client.dart';
+
+import '../client.dart';
+import 'report_tile.dart';
 
 const _forest = Color(0xFF245C4B);
 const _paper = Color(0xFFF7F5EF);
@@ -10,9 +14,16 @@ const _muted = Color(0xFF68736D);
 const _citrus = Color(0xFFF0BC59);
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.onBrowseTap});
+  const HomeScreen({
+    super.key,
+    required this.onBrowseTap,
+    required this.onCreateReport,
+    required this.onMatchesTap,
+  });
 
   final VoidCallback onBrowseTap;
+  final ValueChanged<ReportKind> onCreateReport;
+  final ValueChanged<ReportCard> onMatchesTap;
 
   @override
   Widget build(BuildContext context) {
@@ -116,14 +127,14 @@ class HomeScreen extends StatelessWidget {
                               title: 'I lost something',
                               subtitle: 'Tell the community what is missing',
                               accent: const Color(0xFFECE7D8),
-                              onTap: () => _showReportChoice(context, 'lost'),
+                              onTap: () => onCreateReport(ReportKind.lost),
                             );
                             final found = _ReportActionCard(
                               icon: Icons.back_hand_outlined,
                               title: 'I found an item',
                               subtitle: 'Help a neighbor get it back',
                               accent: const Color(0xFFE4EEE8),
-                              onTap: () => _showReportChoice(context, 'found'),
+                              onTap: () => onCreateReport(ReportKind.found),
                             );
                             if (isWide) {
                               return Row(
@@ -144,26 +155,39 @@ class HomeScreen extends StatelessWidget {
                           },
                         ),
                         const SizedBox(height: 31),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                'YOUR ACTIVITY',
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: _forest,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.25,
-                                    ),
+                        Text(
+                          'YOUR ACTIVITY',
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: _forest,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.25,
                               ),
-                            ),
-                            const _ActivityCount(label: 'Reports', count: '0'),
-                            const SizedBox(width: 16),
-                            const _ActivityCount(label: 'Matches', count: '0'),
-                          ],
                         ),
                         const SizedBox(height: 13),
-                        const _EmptyActivityCard(),
+                        FutureBuilder<List<ReportCard>>(
+                          future: client.report.mine(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const LinearProgressIndicator();
+                            }
+                            final reports =
+                                snapshot.data ?? const <ReportCard>[];
+                            if (reports.isEmpty) {
+                              return const _EmptyActivityCard();
+                            }
+                            return Column(
+                              children: [
+                                for (final report in reports.take(3))
+                                  ReportTile(
+                                    report: report,
+                                    onFindMatches: () => onMatchesTap(report),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
                         const SizedBox(height: 20),
                         Center(
                           child: Text(
@@ -185,50 +209,6 @@ class HomeScreen extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-
-  Future<void> _showReportChoice(BuildContext context, String kind) async {
-    final isLost = kind == 'lost';
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: _paper,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                isLost ? 'Report a lost item' : 'Report a found item',
-                style: GoogleFonts.playfairDisplay(
-                  color: _ink,
-                  fontSize: 27,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'The guided report form is the next part of the build. Your item details and photo will be kept together when it is ready.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _muted,
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 19),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Got it'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -387,36 +367,6 @@ class _ReportActionCard extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ActivityCount extends StatelessWidget {
-  const _ActivityCount({required this.label, required this.count});
-
-  final String label;
-  final String count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          count,
-          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-            color: _ink,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(width: 4),
-        Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelSmall?.copyWith(color: _muted),
-        ),
-      ],
     );
   }
 }

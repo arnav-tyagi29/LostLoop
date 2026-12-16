@@ -1,0 +1,10 @@
+class: ContactCard
+fields:
+  id: int
+  reportId: int
+  reportTitle: String
+  message: String
+  reply: String?
+  status: ContactStatus
+  isIncoming: bool
+  createdAt: DateTime

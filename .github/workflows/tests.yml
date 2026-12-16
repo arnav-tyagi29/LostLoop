@@ -9,10 +9,14 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
     env:
       VERSION: '4.2.0'
       SERVERPOD_PASSWORD_database: '2DeuudOgy5zWR4A1WAlWeKYYxubjqrZ0'
-      SERVERPOD_PASSWORD_redis: 'EFOcSyZ0UPCbi_2_y63XBoxADlG7AYcW'
 
     steps:
       - uses: actions/checkout@v4
