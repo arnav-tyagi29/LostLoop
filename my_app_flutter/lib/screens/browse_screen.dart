@@ -6,16 +6,36 @@ import 'package:my_app_client/my_app_client.dart';
 import '../client.dart';
 import 'report_tile.dart';
 
+typedef BrowseReportsLoader =
+    Future<List<ReportCard>> Function({
+      ReportKind? kind,
+      String? query,
+      String? category,
+    });
+
 class BrowseScreen extends StatefulWidget {
-  const BrowseScreen({super.key});
+  const BrowseScreen({super.key, this.loadReports});
+
+  final BrowseReportsLoader? loadReports;
 
   @override
   State<BrowseScreen> createState() => _BrowseScreenState();
 }
 
 class _BrowseScreenState extends State<BrowseScreen> {
+  static const _categories = [
+    'Bottle',
+    'Keys',
+    'Wallet',
+    'Bag',
+    'Phone',
+    'Audio',
+    'Eyewear',
+  ];
+
   final _search = TextEditingController();
   ReportKind? _kind;
+  String? _category;
   late Future<List<ReportCard>> _reports;
 
   @override
@@ -30,8 +50,17 @@ class _BrowseScreenState extends State<BrowseScreen> {
     super.dispose();
   }
 
-  Future<List<ReportCard>> _load() =>
-      client.report.browse(kind: _kind, query: _search.text.trim());
+  Future<List<ReportCard>> _load() {
+    final loader =
+        widget.loadReports ??
+        ({ReportKind? kind, String? query, String? category}) =>
+            client.report.browse(kind: kind, query: query, category: category);
+    return loader(
+      kind: _kind,
+      query: _search.text.trim(),
+      category: _category,
+    );
+  }
 
   void _refresh() => setState(() => _reports = _load());
 
@@ -70,25 +99,58 @@ class _BrowseScreenState extends State<BrowseScreen> {
                     TextField(
                       controller: _search,
                       textInputAction: TextInputAction.search,
+                      onChanged: (_) => setState(() {}),
                       onSubmitted: (_) => _refresh(),
                       decoration: InputDecoration(
-                        hintText: 'Search item, color, or detail',
+                        hintText: 'Search item, color, or area',
                         prefixIcon: const Icon(Icons.search_rounded),
-                        suffixIcon: IconButton(
-                          tooltip: 'Search',
-                          onPressed: _refresh,
-                          icon: const Icon(Icons.arrow_forward_rounded),
+                        suffixIcon: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (_search.text.isNotEmpty)
+                              IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _search.clear();
+                                  _refresh();
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              ),
+                            IconButton(
+                              tooltip: 'Search',
+                              onPressed: _refresh,
+                              icon: const Icon(Icons.arrow_forward_rounded),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        _filterChip('All', null),
-                        _filterChip('Lost', ReportKind.lost),
-                        _filterChip('Found', ReportKind.found),
-                      ],
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _filterChip('All', null),
+                          const SizedBox(width: 8),
+                          _filterChip('Lost', ReportKind.lost),
+                          const SizedBox(width: 8),
+                          _filterChip('Found', ReportKind.found),
+                          const SizedBox(width: 12),
+                          for (final category in _categories) ...[
+                            FilterChip(
+                              label: Text(category),
+                              selected: _category == category,
+                              onSelected: (selected) {
+                                setState(() {
+                                  _category = selected ? category : null;
+                                  _reports = _load();
+                                });
+                              },
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

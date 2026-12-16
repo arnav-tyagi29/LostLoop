@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../client.dart';
+import 'contact_thread_screen.dart';
 
 class UpdatesScreen extends StatefulWidget {
-  const UpdatesScreen({super.key});
+  const UpdatesScreen({super.key, this.loadRequests});
+
+  final Future<List<ContactCard>> Function()? loadRequests;
 
   @override
   State<UpdatesScreen> createState() => _UpdatesScreenState();
@@ -18,25 +21,106 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   @override
   void initState() {
     super.initState();
-    _requests = client.contact.listMine();
+    _requests = _load();
   }
 
-  void _refresh() => setState(() => _requests = client.contact.listMine());
+  Future<List<ContactCard>> _load() =>
+      (widget.loadRequests ?? () => client.contact.listMine())();
+
+  void _refresh() => setState(() => _requests = _load());
 
   Future<void> _respond(ContactCard request, bool accept) async {
+    String? proofDetail;
+    try {
+      proofDetail = await client.report.getProofDetail(request.reportId);
+    } catch (_) {
+      proofDetail = null;
+    }
+    if (!mounted) return;
+
+    final replyController = TextEditingController();
+    final reply = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          accept ? 'Accept contact request' : 'Decline contact request',
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              accept
+                  ? 'You can include a note or verification question before opening chat.'
+                  : 'Optional note explaining why this does not match:',
+            ),
+            if (proofDetail != null && proofDetail.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFECEFE7),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  'Your private proof note: $proofDetail',
+                  style: Theme.of(dialogContext).textTheme.bodySmall,
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: replyController,
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 500,
+              decoration: InputDecoration(
+                hintText: accept
+                    ? 'e.g. Happy to confirm—where did we last see it?'
+                    : 'Optional reply',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () =>
+                Navigator.pop(dialogContext, replyController.text.trim()),
+            child: Text(accept ? 'Accept' : 'Decline'),
+          ),
+        ],
+      ),
+    );
+    replyController.dispose();
+    if (reply == null || !mounted) return;
+
     try {
       await client.contact.respond(
         requestId: request.id,
         accept: accept,
-        reply: '',
+        reply: reply,
       );
       _refresh();
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
       );
     }
+  }
+
+  Future<void> _openThread(ContactCard request) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => ContactThreadScreen(request: request)),
+    );
+    if (mounted) _refresh();
   }
 
   @override
@@ -54,21 +138,34 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
                 constraints.maxWidth > 700 ? 36 : 22,
                 14,
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Text(
-                    'Your updates',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Your updates',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Contact requests and replies stay inside LostLoop.',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 5),
-                  Text(
-                    'Contact requests and replies stay inside LostLoop.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+                  IconButton(
+                    tooltip: 'Refresh updates',
+                    onPressed: _refresh,
+                    icon: const Icon(Icons.refresh_rounded),
                   ),
                 ],
               ),
@@ -113,6 +210,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
 
   Widget _requestCard(BuildContext context, ContactCard request) {
     final pending = request.status == ContactStatus.pending;
+    final accepted = request.status == ContactStatus.accepted;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -172,6 +270,13 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
                 ),
               ],
             ),
+          ] else if (accepted) ...[
+            const SizedBox(height: 12),
+            FilledButton.tonalIcon(
+              onPressed: () => _openThread(request),
+              icon: const Icon(Icons.forum_outlined, size: 18),
+              label: const Text('Open chat'),
+            ),
           ],
         ],
       ),
@@ -179,20 +284,33 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   }
 
   Widget _statusChip(BuildContext context, ContactStatus status) {
-    final label = switch (status) {
-      ContactStatus.pending => 'PENDING',
-      ContactStatus.accepted => 'ACCEPTED',
-      ContactStatus.declined => 'DECLINED',
+    final (label, bg, fg) = switch (status) {
+      ContactStatus.pending => (
+        'PENDING',
+        const Color(0xFFF3ECD7),
+        const Color(0xFF6B4F00),
+      ),
+      ContactStatus.accepted => (
+        'ACCEPTED',
+        const Color(0xFFDFEFE4),
+        const Color(0xFF1D5C3B),
+      ),
+      ContactStatus.declined => (
+        'DECLINED',
+        const Color(0xFFECEAE2),
+        const Color(0xFF5A625D),
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFECEFE7),
+        color: bg,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: fg,
           fontWeight: FontWeight.w800,
         ),
       ),

@@ -6,10 +6,21 @@ import 'package:my_app_client/my_app_client.dart';
 import '../client.dart';
 import 'report_tile.dart';
 
+typedef MatchSuggestionsLoader =
+    Future<List<MatchSuggestion>> Function(
+      int reportId, {
+      bool forceRefresh,
+    });
+
 class MatchScreen extends StatefulWidget {
-  const MatchScreen({super.key, required this.report});
+  const MatchScreen({
+    super.key,
+    required this.report,
+    this.loadSuggestions,
+  });
 
   final ReportCard report;
+  final MatchSuggestionsLoader? loadSuggestions;
 
   @override
   State<MatchScreen> createState() => _MatchScreenState();
@@ -21,16 +32,34 @@ class _MatchScreenState extends State<MatchScreen> {
   @override
   void initState() {
     super.initState();
-    _suggestions = client.match.suggestions(widget.report.id);
+    _suggestions = _load();
   }
 
-  void _refresh() => setState(
-    () => _suggestions = client.match.suggestions(widget.report.id),
-  );
+  Future<List<MatchSuggestion>> _load({bool forceRefresh = false}) {
+    final loader =
+        widget.loadSuggestions ??
+        (int reportId, {bool forceRefresh = false}) => client.match.suggestions(
+          reportId,
+          forceRefresh: forceRefresh,
+        );
+    return loader(widget.report.id, forceRefresh: forceRefresh);
+  }
+
+  void _refresh({bool forceRefresh = true}) =>
+      setState(() => _suggestions = _load(forceRefresh: forceRefresh));
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Possible matches')),
+    appBar: AppBar(
+      title: const Text('Possible matches'),
+      actions: [
+        IconButton(
+          tooltip: 'Refresh matches',
+          onPressed: () => _refresh(forceRefresh: true),
+          icon: const Icon(Icons.refresh_rounded),
+        ),
+      ],
+    ),
     body: Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
@@ -41,21 +70,47 @@ class _MatchScreenState extends State<MatchScreen> {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
-              return _empty(context, 'Could not load matches', _refresh);
+              return _empty(
+                context,
+                'Could not load matches',
+                () => _refresh(forceRefresh: true),
+              );
             }
             final matches = snapshot.data ?? const <MatchSuggestion>[];
             if (matches.isEmpty) {
               return _empty(
                 context,
                 'No likely matches yet',
-                _refresh,
+                () => _refresh(forceRefresh: true),
                 detail:
                     'New reports can appear later. Check back as the community adds items.',
               );
             }
             return ListView(
-              padding: const EdgeInsets.fromLTRB(22, 18, 22, 28),
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
               children: [
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE8E6DF)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.inventory_2_outlined, size: 19),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Matching against your ${widget.report.kind.name} report: ${widget.report.title}',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -89,7 +144,7 @@ class _MatchScreenState extends State<MatchScreen> {
   Widget _matchCard(BuildContext context, MatchSuggestion suggestion) =>
       Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),

@@ -14,9 +14,18 @@ const _ink = Color(0xFF18231F);
 const _muted = Color(0xFF68736D);
 
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, this.onSignOut});
+  const AppShell({
+    super.key,
+    this.onSignOut,
+    this.homeLoadMyReports,
+    this.browseLoadReports,
+    this.updatesLoadRequests,
+  });
 
   final Future<void> Function()? onSignOut;
+  final Future<List<ReportCard>> Function()? homeLoadMyReports;
+  final BrowseReportsLoader? browseLoadReports;
+  final Future<List<ContactCard>> Function()? updatesLoadRequests;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -42,9 +51,16 @@ class _AppShellState extends State<AppShell> {
                     onBrowseTap: () => _selectTab(1),
                     onCreateReport: _openCreateReport,
                     onMatchesTap: _openMatches,
+                    loadMyReports: widget.homeLoadMyReports,
                   ),
-                  BrowseScreen(key: ValueKey('browse-$_refreshKey')),
-                  UpdatesScreen(key: ValueKey('updates-$_refreshKey')),
+                  BrowseScreen(
+                    key: ValueKey('browse-$_refreshKey'),
+                    loadReports: widget.browseLoadReports,
+                  ),
+                  UpdatesScreen(
+                    key: ValueKey('updates-$_refreshKey'),
+                    loadRequests: widget.updatesLoadRequests,
+                  ),
                 ],
               ),
             ),
@@ -92,6 +108,9 @@ class _AppShellState extends State<AppShell> {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => MatchScreen(report: report)),
     );
+    if (mounted) {
+      setState(() => _refreshKey++);
+    }
   }
 }
 

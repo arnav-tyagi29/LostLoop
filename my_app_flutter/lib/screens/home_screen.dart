@@ -8,205 +8,314 @@ import '../client.dart';
 import 'report_tile.dart';
 
 const _forest = Color(0xFF245C4B);
-const _paper = Color(0xFFF7F5EF);
 const _ink = Color(0xFF18231F);
 const _muted = Color(0xFF68736D);
 const _citrus = Color(0xFFF0BC59);
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
     required this.onBrowseTap,
     required this.onCreateReport,
     required this.onMatchesTap,
+    this.loadMyReports,
+    this.onUpdateStatus,
   });
 
   final VoidCallback onBrowseTap;
   final ValueChanged<ReportKind> onCreateReport;
   final ValueChanged<ReportCard> onMatchesTap;
+  final Future<List<ReportCard>> Function()? loadMyReports;
+  final Future<void> Function(ReportCard report, ReportStatus status)?
+  onUpdateStatus;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<List<ReportCard>> _reportsFuture;
+  bool _showAll = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _reportsFuture = _load();
+  }
+
+  Future<List<ReportCard>> _load() =>
+      (widget.loadMyReports ?? () => client.report.mine())();
+
+  void _refresh() {
+    setState(() {
+      _reportsFuture = _load();
+    });
+  }
+
+  Future<void> _updateStatus(ReportCard report, ReportStatus status) async {
+    try {
+      if (widget.onUpdateStatus != null) {
+        await widget.onUpdateStatus!(report, status);
+      } else {
+        await client.report.updateStatus(report.id, status);
+      }
+      if (!mounted) return;
+      final label = switch (status) {
+        ReportStatus.returned => 'Marked as returned.',
+        ReportStatus.closed => 'Report closed.',
+        ReportStatus.active => 'Report reopened.',
+      };
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(label)),
+      );
+      _refresh();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(error.toString().replaceFirst('Exception: ', '')),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final horizontalPadding = constraints.maxWidth > 700 ? 36.0 : 22.0;
-        return CustomScrollView(
-          key: const PageStorageKey('home'),
-          slivers: [
-            SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 760),
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      horizontalPadding,
-                      20,
-                      horizontalPadding,
-                      32,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'A GOOD FIND\nSTARTS HERE.',
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: _forest,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.55,
-                                height: 1.45,
+        return RefreshIndicator(
+          onRefresh: () async => _refresh(),
+          child: CustomScrollView(
+            key: const PageStorageKey('home'),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 760),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        horizontalPadding,
+                        20,
+                        horizontalPadding,
+                        32,
+                      ),
+                      child: FutureBuilder<List<ReportCard>>(
+                        future: _reportsFuture,
+                        builder: (context, snapshot) {
+                          final reports = snapshot.data ?? const <ReportCard>[];
+                          final activeReports = reports
+                              .where(
+                                (r) =>
+                                    (r.status ?? ReportStatus.active) ==
+                                    ReportStatus.active,
+                              )
+                              .toList();
+                          final latestActive = activeReports.isNotEmpty
+                              ? activeReports.first
+                              : null;
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'A GOOD FIND\nSTARTS HERE.',
+                                style: Theme.of(context).textTheme.labelMedium
+                                    ?.copyWith(
+                                      color: _forest,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.55,
+                                      height: 1.45,
+                                    ),
                               ),
-                        ),
-                        const SizedBox(height: 13),
-                        Text(
-                          'Bring lost things\nback around.',
-                          style: GoogleFonts.playfairDisplay(
-                            color: _ink,
-                            fontSize: constraints.maxWidth < 390 ? 35 : 42,
-                            fontWeight: FontWeight.w600,
-                            height: 1.04,
-                            letterSpacing: -1.25,
-                          ),
-                        ),
-                        const SizedBox(height: 13),
-                        Text(
-                          'Share a few details. LostLoop looks for the little clues that connect lost and found items.',
-                          style: Theme.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: _muted,
-                                height: 1.5,
+                              const SizedBox(height: 13),
+                              Text(
+                                'Bring lost things\nback around.',
+                                style: GoogleFonts.playfairDisplay(
+                                  color: _ink,
+                                  fontSize: constraints.maxWidth < 390
+                                      ? 35
+                                      : 42,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.04,
+                                  letterSpacing: -1.25,
+                                ),
                               ),
-                        ),
-                        const SizedBox(height: 23),
-                        _SmartMatchCard(onBrowseTap: onBrowseTap),
-                        const SizedBox(height: 28),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              const SizedBox(height: 13),
+                              Text(
+                                'Share a few details. LostLoop looks for the little clues that connect lost and found items.',
+                                style: Theme.of(context).textTheme.bodyLarge
+                                    ?.copyWith(
+                                      color: _muted,
+                                      height: 1.5,
+                                    ),
+                              ),
+                              const SizedBox(height: 23),
+                              _SmartMatchCard(
+                                hasActiveReport: latestActive != null,
+                                reportTitle: latestActive?.title,
+                                onTap: () {
+                                  if (latestActive != null) {
+                                    widget.onMatchesTap(latestActive);
+                                  } else {
+                                    widget.onBrowseTap();
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 28),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
-                                  Text(
-                                    'MAKE A REPORT',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(
-                                          color: _forest,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1.25,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'MAKE A REPORT',
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelMedium
+                                              ?.copyWith(
+                                                color: _forest,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: 1.25,
+                                              ),
                                         ),
-                                  ),
-                                  const SizedBox(height: 5),
-                                  Text(
-                                    'Start the loop',
-                                    style: GoogleFonts.playfairDisplay(
-                                      color: _ink,
-                                      fontSize: 27,
-                                      fontWeight: FontWeight.w600,
-                                      letterSpacing: -0.5,
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          'Start the loop',
+                                          style: GoogleFonts.playfairDisplay(
+                                            color: _ink,
+                                            fontSize: 27,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: -0.5,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ],
-                              ),
-                            ),
-                            TextButton.icon(
-                              onPressed: onBrowseTap,
-                              icon: const Icon(Icons.arrow_forward_rounded),
-                              label: const Text('Browse'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        LayoutBuilder(
-                          builder: (context, actionConstraints) {
-                            final isWide = actionConstraints.maxWidth > 540;
-                            final lost = _ReportActionCard(
-                              icon: Icons.search_off_rounded,
-                              title: 'I lost something',
-                              subtitle: 'Tell the community what is missing',
-                              accent: const Color(0xFFECE7D8),
-                              onTap: () => onCreateReport(ReportKind.lost),
-                            );
-                            final found = _ReportActionCard(
-                              icon: Icons.back_hand_outlined,
-                              title: 'I found an item',
-                              subtitle: 'Help a neighbor get it back',
-                              accent: const Color(0xFFE4EEE8),
-                              onTap: () => onCreateReport(ReportKind.found),
-                            );
-                            if (isWide) {
-                              return Row(
-                                children: [
-                                  Expanded(child: lost),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: found),
-                                ],
-                              );
-                            }
-                            return Column(
-                              children: [
-                                lost,
-                                const SizedBox(height: 11),
-                                found,
-                              ],
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 31),
-                        Text(
-                          'YOUR ACTIVITY',
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: _forest,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.25,
-                              ),
-                        ),
-                        const SizedBox(height: 13),
-                        FutureBuilder<List<ReportCard>>(
-                          future: client.report.mine(),
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                ConnectionState.waiting) {
-                              return const LinearProgressIndicator();
-                            }
-                            final reports =
-                                snapshot.data ?? const <ReportCard>[];
-                            if (reports.isEmpty) {
-                              return const _EmptyActivityCard();
-                            }
-                            return Column(
-                              children: [
-                                for (final report in reports.take(3))
-                                  ReportTile(
-                                    report: report,
-                                    onFindMatches: () => onMatchesTap(report),
+                                  TextButton.icon(
+                                    onPressed: widget.onBrowseTap,
+                                    icon: const Icon(
+                                      Icons.arrow_forward_rounded,
+                                    ),
+                                    label: const Text('Browse'),
                                   ),
-                              ],
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 20),
-                        Center(
-                          child: Text(
-                            'A community-powered way back home.',
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: _muted,
-                                  fontStyle: FontStyle.italic,
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              LayoutBuilder(
+                                builder: (context, actionConstraints) {
+                                  final isWide =
+                                      actionConstraints.maxWidth > 540;
+                                  final lost = _ReportActionCard(
+                                    icon: Icons.search_off_rounded,
+                                    title: 'I lost something',
+                                    subtitle:
+                                        'Tell the community what is missing',
+                                    accent: const Color(0xFFECE7D8),
+                                    onTap: () =>
+                                        widget.onCreateReport(ReportKind.lost),
+                                  );
+                                  final found = _ReportActionCard(
+                                    icon: Icons.back_hand_outlined,
+                                    title: 'I found an item',
+                                    subtitle: 'Help a neighbor get it back',
+                                    accent: const Color(0xFFE4EEE8),
+                                    onTap: () =>
+                                        widget.onCreateReport(ReportKind.found),
+                                  );
+                                  if (isWide) {
+                                    return Row(
+                                      children: [
+                                        Expanded(child: lost),
+                                        const SizedBox(width: 12),
+                                        Expanded(child: found),
+                                      ],
+                                    );
+                                  }
+                                  return Column(
+                                    children: [
+                                      lost,
+                                      const SizedBox(height: 11),
+                                      found,
+                                    ],
+                                  );
+                                },
+                              ),
+                              const SizedBox(height: 31),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      'YOUR ACTIVITY',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color: _forest,
+                                            fontWeight: FontWeight.w800,
+                                            letterSpacing: 1.25,
+                                          ),
+                                    ),
+                                  ),
+                                  if (reports.length > 3)
+                                    TextButton(
+                                      onPressed: () =>
+                                          setState(() => _showAll = !_showAll),
+                                      child: Text(
+                                        _showAll
+                                            ? 'Show fewer'
+                                            : 'View all (${reports.length})',
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting)
+                                const LinearProgressIndicator()
+                              else if (snapshot.hasError)
+                                _ErrorActivityCard(onRetry: _refresh)
+                              else if (reports.isEmpty)
+                                const _EmptyActivityCard()
+                              else
+                                Column(
+                                  children: [
+                                    for (final report
+                                        in _showAll ? reports : reports.take(3))
+                                      ReportTile(
+                                        report: report,
+                                        onFindMatches: () =>
+                                            widget.onMatchesTap(report),
+                                        onStatusChanged: (status) =>
+                                            _updateStatus(report, status),
+                                      ),
+                                  ],
                                 ),
-                          ),
-                        ),
-                      ],
+                              const SizedBox(height: 20),
+                              Center(
+                                child: Text(
+                                  'A community-powered way back home.',
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(
+                                        color: _muted,
+                                        fontStyle: FontStyle.italic,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         );
       },
     );
@@ -214,9 +323,15 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _SmartMatchCard extends StatelessWidget {
-  const _SmartMatchCard({required this.onBrowseTap});
+  const _SmartMatchCard({
+    required this.hasActiveReport,
+    required this.reportTitle,
+    required this.onTap,
+  });
 
-  final VoidCallback onBrowseTap;
+  final bool hasActiveReport;
+  final String? reportTitle;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -225,7 +340,7 @@ class _SmartMatchCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(24),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onBrowseTap,
+        onTap: onTap,
         child: Stack(
           children: [
             Positioned(
@@ -270,7 +385,9 @@ class _SmartMatchCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Small details can make a big connection.',
+                          hasActiveReport
+                              ? 'Check AI match suggestions for “$reportTitle”.'
+                              : 'Small details can make a big connection.',
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(
                                 color: Colors.white,
@@ -421,6 +538,32 @@ class _EmptyActivityCard extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ErrorActivityCard extends StatelessWidget {
+  const _ErrorActivityCard({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEECE4),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_rounded, color: _forest),
+          const SizedBox(width: 12),
+          const Expanded(child: Text('Could not load your reports.')),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
