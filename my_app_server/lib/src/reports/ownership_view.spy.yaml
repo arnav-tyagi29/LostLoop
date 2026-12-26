@@ -1,0 +1,20 @@
+class: OwnershipView
+fields:
+  id: int
+  reportId: int
+  reportTitle: String
+  status: OwnershipStatus
+  questions: List<VerificationQuestion>
+  answers: List<String>
+  explanation: String?
+  evidence: String?
+  score: int
+  verificationPoints: int
+  characteristicPoints: int
+  evidencePoints: int
+  pendingReview: bool
+  flagged: bool
+  reviewNotes: String?
+  requestMessage: String?
+  isFinder: bool
+  createdAt: DateTime

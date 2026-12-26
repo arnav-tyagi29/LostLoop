@@ -30,11 +30,15 @@ abstract class ItemReport
     this.occurredAt,
     this.photoPath,
     this.proofDetail,
+    this.verificationData,
+    this.reservedClaimId,
+    bool? isDemo,
     required this.status,
     DateTime? createdAt,
     this.aiAttributes,
     this.embedding,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : isDemo = isDemo ?? false,
+       createdAt = createdAt ?? DateTime.now();
 
   factory ItemReport({
     int? id,
@@ -48,6 +52,9 @@ abstract class ItemReport
     DateTime? occurredAt,
     String? photoPath,
     String? proofDetail,
+    String? verificationData,
+    int? reservedClaimId,
+    bool? isDemo,
     required _i5iav6pq.ReportStatus status,
     DateTime? createdAt,
     Map<String, String>? aiAttributes,
@@ -73,6 +80,11 @@ abstract class ItemReport
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['occurredAt']),
       photoPath: jsonSerialization['photoPath'] as String?,
       proofDetail: jsonSerialization['proofDetail'] as String?,
+      verificationData: jsonSerialization['verificationData'] as String?,
+      reservedClaimId: jsonSerialization['reservedClaimId'] as int?,
+      isDemo: jsonSerialization['isDemo'] == null
+          ? null
+          : _is.BoolJsonExtension.fromJson(jsonSerialization['isDemo']),
       status: _i5iav6pq.ReportStatus.fromJson(
         (jsonSerialization['status'] as String),
       ),
@@ -119,6 +131,12 @@ abstract class ItemReport
 
   String? proofDetail;
 
+  String? verificationData;
+
+  int? reservedClaimId;
+
+  bool isDemo;
+
   _i5iav6pq.ReportStatus status;
 
   DateTime createdAt;
@@ -145,6 +163,9 @@ abstract class ItemReport
     DateTime? occurredAt = const _is.$UndefinedDateTime(),
     String? photoPath,
     String? proofDetail,
+    String? verificationData,
+    int? reservedClaimId,
+    bool? isDemo,
     _i5iav6pq.ReportStatus? status,
     DateTime? createdAt,
     Map<String, String>? aiAttributes =
@@ -166,6 +187,9 @@ abstract class ItemReport
       if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
       if (photoPath != null) 'photoPath': photoPath,
       if (proofDetail != null) 'proofDetail': proofDetail,
+      if (verificationData != null) 'verificationData': verificationData,
+      if (reservedClaimId != null) 'reservedClaimId': reservedClaimId,
+      'isDemo': isDemo,
       'status': status.toJson(),
       'createdAt': createdAt.toJson(),
       if (aiAttributes != null) 'aiAttributes': aiAttributes?.toJson(),
@@ -185,6 +209,7 @@ abstract class ItemReport
       if (color != null) 'color': color,
       if (locationLabel != null) 'locationLabel': locationLabel,
       if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
+      'isDemo': isDemo,
       'status': status.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -233,6 +258,9 @@ class _ItemReportImpl extends ItemReport {
     DateTime? occurredAt,
     String? photoPath,
     String? proofDetail,
+    String? verificationData,
+    int? reservedClaimId,
+    bool? isDemo,
     required _i5iav6pq.ReportStatus status,
     DateTime? createdAt,
     Map<String, String>? aiAttributes,
@@ -249,6 +277,9 @@ class _ItemReportImpl extends ItemReport {
          occurredAt: occurredAt,
          photoPath: photoPath,
          proofDetail: proofDetail,
+         verificationData: verificationData,
+         reservedClaimId: reservedClaimId,
+         isDemo: isDemo,
          status: status,
          createdAt: createdAt,
          aiAttributes: aiAttributes,
@@ -271,6 +302,9 @@ class _ItemReportImpl extends ItemReport {
     DateTime? occurredAt = const _is.$UndefinedDateTime(),
     Object? photoPath = _Undefined,
     Object? proofDetail = _Undefined,
+    Object? verificationData = _Undefined,
+    Object? reservedClaimId = _Undefined,
+    bool? isDemo,
     _i5iav6pq.ReportStatus? status,
     DateTime? createdAt,
     Map<String, String>? aiAttributes =
@@ -293,6 +327,13 @@ class _ItemReportImpl extends ItemReport {
           : occurredAt,
       photoPath: photoPath is String? ? photoPath : this.photoPath,
       proofDetail: proofDetail is String? ? proofDetail : this.proofDetail,
+      verificationData: verificationData is String?
+          ? verificationData
+          : this.verificationData,
+      reservedClaimId: reservedClaimId is int?
+          ? reservedClaimId
+          : this.reservedClaimId,
+      isDemo: isDemo ?? this.isDemo,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
       aiAttributes: aiAttributes is _is.UndefinedSentinel
@@ -371,6 +412,22 @@ class ItemReportUpdateTable extends _is.UpdateTable<ItemReportTable> {
     value,
   );
 
+  _is.ColumnValue<String, String> verificationData(String? value) =>
+      _is.ColumnValue(
+        table.verificationData,
+        value,
+      );
+
+  _is.ColumnValue<int, int> reservedClaimId(int? value) => _is.ColumnValue(
+    table.reservedClaimId,
+    value,
+  );
+
+  _is.ColumnValue<bool, bool> isDemo(bool value) => _is.ColumnValue(
+    table.isDemo,
+    value,
+  );
+
   _is.ColumnValue<_i5iav6pq.ReportStatus, _i5iav6pq.ReportStatus> status(
     _i5iav6pq.ReportStatus value,
   ) => _is.ColumnValue(
@@ -442,6 +499,19 @@ class ItemReportTable extends _is.Table<int?> {
       'proofDetail',
       this,
     );
+    verificationData = _is.ColumnString(
+      'verificationData',
+      this,
+    );
+    reservedClaimId = _is.ColumnInt(
+      'reservedClaimId',
+      this,
+    );
+    isDemo = _is.ColumnBool(
+      'isDemo',
+      this,
+      hasDefault: true,
+    );
     status = _is.ColumnEnum(
       'status',
       this,
@@ -484,6 +554,12 @@ class ItemReportTable extends _is.Table<int?> {
 
   late final _is.ColumnString proofDetail;
 
+  late final _is.ColumnString verificationData;
+
+  late final _is.ColumnInt reservedClaimId;
+
+  late final _is.ColumnBool isDemo;
+
   late final _is.ColumnEnum<_i5iav6pq.ReportStatus> status;
 
   late final _is.ColumnDateTime createdAt;
@@ -505,6 +581,9 @@ class ItemReportTable extends _is.Table<int?> {
     occurredAt,
     photoPath,
     proofDetail,
+    verificationData,
+    reservedClaimId,
+    isDemo,
     status,
     createdAt,
     aiAttributes,

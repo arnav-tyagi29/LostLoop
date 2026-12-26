@@ -17,8 +17,14 @@ import 'package:my_app_client/src/protocol/reports/contact_message_card.dart'
     as _idz5ygfa;
 import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
     as _iejja9ok;
+import 'package:my_app_client/src/protocol/reports/ownership_timeline_entry.dart'
+    as _ixzaivej;
+import 'package:my_app_client/src/protocol/reports/ownership_view.dart'
+    as _i8u5fbwn;
 import 'package:my_app_client/src/protocol/reports/report_card.dart'
     as _idbya93x;
+import 'package:my_app_client/src/protocol/reports/verification_question.dart'
+    as _ig1xxd83;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -33,10 +39,16 @@ import 'reports/contact_request.dart' as _ig7l4kzb;
 import 'reports/contact_status.dart' as _in52iebb;
 import 'reports/item_report.dart' as _im21b726;
 import 'reports/match_suggestion.dart' as _iuzgn2jl;
+import 'reports/ownership_claim.dart' as _ietkmqpa;
+import 'reports/ownership_event.dart' as _iye7am7t;
+import 'reports/ownership_status.dart' as _i7eukt34;
+import 'reports/ownership_timeline_entry.dart' as _ie9z77zd;
+import 'reports/ownership_view.dart' as _ildhsopi;
 import 'reports/report_card.dart' as _im4h5yez;
 import 'reports/report_kind.dart' as _i05h2kcj;
 import 'reports/report_status.dart' as _ie09c4o9;
 import 'reports/report_upload_target.dart' as _irpzm3li;
+import 'reports/verification_question.dart' as _ivl601n9;
 export 'greetings/greeting.dart';
 export 'reports/ai_report_draft.dart';
 export 'reports/contact_card.dart';
@@ -46,10 +58,16 @@ export 'reports/contact_request.dart';
 export 'reports/contact_status.dart';
 export 'reports/item_report.dart';
 export 'reports/match_suggestion.dart';
+export 'reports/ownership_claim.dart';
+export 'reports/ownership_event.dart';
+export 'reports/ownership_status.dart';
+export 'reports/ownership_timeline_entry.dart';
+export 'reports/ownership_view.dart';
 export 'reports/report_card.dart';
 export 'reports/report_kind.dart';
 export 'reports/report_status.dart';
 export 'reports/report_upload_target.dart';
+export 'reports/verification_question.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -74,10 +92,16 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_in52iebb.ContactStatus>,
           _isc.getType<_im21b726.ItemReport>,
           _isc.getType<_iuzgn2jl.MatchSuggestion>,
+          _isc.getType<_ietkmqpa.OwnershipClaim>,
+          _isc.getType<_iye7am7t.OwnershipEvent>,
+          _isc.getType<_i7eukt34.OwnershipStatus>,
+          _isc.getType<_ie9z77zd.OwnershipTimelineEntry>,
+          _isc.getType<_ildhsopi.OwnershipView>,
           _isc.getType<_im4h5yez.ReportCard>,
           _isc.getType<_i05h2kcj.ReportKind>,
           _isc.getType<_ie09c4o9.ReportStatus>,
           _isc.getType<_irpzm3li.ReportUploadTarget>,
+          _isc.getType<_ivl601n9.VerificationQuestion>,
           _isc.getType<_izw8z7ou.Greeting?>,
           _isc.getType<_itoeezoy.AiReportDraft?>,
           _isc.getType<_i6fgqimh.ContactCard?>,
@@ -87,17 +111,30 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_in52iebb.ContactStatus?>,
           _isc.getType<_im21b726.ItemReport?>,
           _isc.getType<_iuzgn2jl.MatchSuggestion?>,
+          _isc.getType<_ietkmqpa.OwnershipClaim?>,
+          _isc.getType<_iye7am7t.OwnershipEvent?>,
+          _isc.getType<_i7eukt34.OwnershipStatus?>,
+          _isc.getType<_ie9z77zd.OwnershipTimelineEntry?>,
+          _isc.getType<_ildhsopi.OwnershipView?>,
           _isc.getType<_im4h5yez.ReportCard?>,
           _isc.getType<_i05h2kcj.ReportKind?>,
           _isc.getType<_ie09c4o9.ReportStatus?>,
           _isc.getType<_irpzm3li.ReportUploadTarget?>,
+          _isc.getType<_ivl601n9.VerificationQuestion?>,
           _isc.getType<Map<String, String>>,
+          _isc.getType<List<_ivl601n9.VerificationQuestion>>,
+          _isc.getType<List<String>>,
           _isc.getType<Map<String, String>?>,
           _isc.getType<List<_ieyzzu0f.ContactCard>>,
           _isc.getType<List<_idz5ygfa.ContactMessageCard>>,
           _isc.getType<List<_iejja9ok.MatchSuggestion>>,
+          _isc.getType<List<_ig1xxd83.VerificationQuestion>>,
+          _isc.getType<List<String>>,
+          _isc.getType<List<_i8u5fbwn.OwnershipView>>,
+          _isc.getType<List<_ixzaivej.OwnershipTimelineEntry>>,
           _isc.getType<Map<String, String>>,
           _isc.getType<Map<String, String>?>,
+          _isc.getType<List<_ig1xxd83.VerificationQuestion>?>,
           _isc.getType<List<_idbya93x.ReportCard>>,
         ],
         modules: const [
@@ -114,10 +151,16 @@ class Protocol extends _isc.SerializationManager
           'ContactStatus',
           'ItemReport',
           'MatchSuggestion',
+          'OwnershipClaim',
+          'OwnershipEvent',
+          'OwnershipStatus',
+          'OwnershipTimelineEntry',
+          'OwnershipView',
           'ReportCard',
           'ReportKind',
           'ReportStatus',
           'ReportUploadTarget',
+          'VerificationQuestion',
         ],
       );
 
@@ -172,6 +215,21 @@ class Protocol extends _isc.SerializationManager
     if (t == _iuzgn2jl.MatchSuggestion) {
       return _iuzgn2jl.MatchSuggestion.fromJson(data) as T;
     }
+    if (t == _ietkmqpa.OwnershipClaim) {
+      return _ietkmqpa.OwnershipClaim.fromJson(data) as T;
+    }
+    if (t == _iye7am7t.OwnershipEvent) {
+      return _iye7am7t.OwnershipEvent.fromJson(data) as T;
+    }
+    if (t == _i7eukt34.OwnershipStatus) {
+      return _i7eukt34.OwnershipStatus.fromJson(data) as T;
+    }
+    if (t == _ie9z77zd.OwnershipTimelineEntry) {
+      return _ie9z77zd.OwnershipTimelineEntry.fromJson(data) as T;
+    }
+    if (t == _ildhsopi.OwnershipView) {
+      return _ildhsopi.OwnershipView.fromJson(data) as T;
+    }
     if (t == _im4h5yez.ReportCard) {
       return _im4h5yez.ReportCard.fromJson(data) as T;
     }
@@ -183,6 +241,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _irpzm3li.ReportUploadTarget) {
       return _irpzm3li.ReportUploadTarget.fromJson(data) as T;
+    }
+    if (t == _ivl601n9.VerificationQuestion) {
+      return _ivl601n9.VerificationQuestion.fromJson(data) as T;
     }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
@@ -217,6 +278,28 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _iuzgn2jl.MatchSuggestion.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_ietkmqpa.OwnershipClaim?>()) {
+      return (data != null ? _ietkmqpa.OwnershipClaim.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iye7am7t.OwnershipEvent?>()) {
+      return (data != null ? _iye7am7t.OwnershipEvent.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_i7eukt34.OwnershipStatus?>()) {
+      return (data != null ? _i7eukt34.OwnershipStatus.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_ie9z77zd.OwnershipTimelineEntry?>()) {
+      return (data != null
+              ? _ie9z77zd.OwnershipTimelineEntry.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_ildhsopi.OwnershipView?>()) {
+      return (data != null ? _ildhsopi.OwnershipView.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_im4h5yez.ReportCard?>()) {
       return (data != null ? _im4h5yez.ReportCard.fromJson(data) : null) as T;
     }
@@ -230,11 +313,26 @@ class Protocol extends _isc.SerializationManager
       return (data != null ? _irpzm3li.ReportUploadTarget.fromJson(data) : null)
           as T;
     }
+    if (t == _isc.getType<_ivl601n9.VerificationQuestion?>()) {
+      return (data != null
+              ? _ivl601n9.VerificationQuestion.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == Map<String, String>) {
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
           )
           as T;
+    }
+    if (t == List<_ivl601n9.VerificationQuestion>) {
+      return (data as List)
+              .map((e) => deserialize<_ivl601n9.VerificationQuestion>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
     }
     if (t == _isc.getType<Map<String, String>?>()) {
       return (data != null
@@ -263,6 +361,27 @@ class Protocol extends _isc.SerializationManager
               .toList()
           as T;
     }
+    if (t == List<_ig1xxd83.VerificationQuestion>) {
+      return (data as List)
+              .map((e) => deserialize<_ig1xxd83.VerificationQuestion>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<String>) {
+      return (data as List).map((e) => deserialize<String>(e)).toList() as T;
+    }
+    if (t == List<_i8u5fbwn.OwnershipView>) {
+      return (data as List)
+              .map((e) => deserialize<_i8u5fbwn.OwnershipView>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_ixzaivej.OwnershipTimelineEntry>) {
+      return (data as List)
+              .map((e) => deserialize<_ixzaivej.OwnershipTimelineEntry>(e))
+              .toList()
+          as T;
+    }
     if (t == Map<String, String>) {
       return (data as Map).map(
             (k, v) => MapEntry(deserialize<String>(k), deserialize<String>(v)),
@@ -275,6 +394,14 @@ class Protocol extends _isc.SerializationManager
                   (k, v) =>
                       MapEntry(deserialize<String>(k), deserialize<String>(v)),
                 )
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<List<_ig1xxd83.VerificationQuestion>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_ig1xxd83.VerificationQuestion>(e))
+                    .toList()
               : null)
           as T;
     }
@@ -308,10 +435,16 @@ class Protocol extends _isc.SerializationManager
       _in52iebb.ContactStatus => 'ContactStatus',
       _im21b726.ItemReport => 'ItemReport',
       _iuzgn2jl.MatchSuggestion => 'MatchSuggestion',
+      _ietkmqpa.OwnershipClaim => 'OwnershipClaim',
+      _iye7am7t.OwnershipEvent => 'OwnershipEvent',
+      _i7eukt34.OwnershipStatus => 'OwnershipStatus',
+      _ie9z77zd.OwnershipTimelineEntry => 'OwnershipTimelineEntry',
+      _ildhsopi.OwnershipView => 'OwnershipView',
       _im4h5yez.ReportCard => 'ReportCard',
       _i05h2kcj.ReportKind => 'ReportKind',
       _ie09c4o9.ReportStatus => 'ReportStatus',
       _irpzm3li.ReportUploadTarget => 'ReportUploadTarget',
+      _ivl601n9.VerificationQuestion => 'VerificationQuestion',
       _ => null,
     };
   }
@@ -344,6 +477,16 @@ class Protocol extends _isc.SerializationManager
         return 'ItemReport';
       case _iuzgn2jl.MatchSuggestion():
         return 'MatchSuggestion';
+      case _ietkmqpa.OwnershipClaim():
+        return 'OwnershipClaim';
+      case _iye7am7t.OwnershipEvent():
+        return 'OwnershipEvent';
+      case _i7eukt34.OwnershipStatus():
+        return 'OwnershipStatus';
+      case _ie9z77zd.OwnershipTimelineEntry():
+        return 'OwnershipTimelineEntry';
+      case _ildhsopi.OwnershipView():
+        return 'OwnershipView';
       case _im4h5yez.ReportCard():
         return 'ReportCard';
       case _i05h2kcj.ReportKind():
@@ -352,6 +495,8 @@ class Protocol extends _isc.SerializationManager
         return 'ReportStatus';
       case _irpzm3li.ReportUploadTarget():
         return 'ReportUploadTarget';
+      case _ivl601n9.VerificationQuestion():
+        return 'VerificationQuestion';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -401,6 +546,21 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName == 'MatchSuggestion') {
       return deserialize<_iuzgn2jl.MatchSuggestion>(data['data']);
     }
+    if (dataClassName == 'OwnershipClaim') {
+      return deserialize<_ietkmqpa.OwnershipClaim>(data['data']);
+    }
+    if (dataClassName == 'OwnershipEvent') {
+      return deserialize<_iye7am7t.OwnershipEvent>(data['data']);
+    }
+    if (dataClassName == 'OwnershipStatus') {
+      return deserialize<_i7eukt34.OwnershipStatus>(data['data']);
+    }
+    if (dataClassName == 'OwnershipTimelineEntry') {
+      return deserialize<_ie9z77zd.OwnershipTimelineEntry>(data['data']);
+    }
+    if (dataClassName == 'OwnershipView') {
+      return deserialize<_ildhsopi.OwnershipView>(data['data']);
+    }
     if (dataClassName == 'ReportCard') {
       return deserialize<_im4h5yez.ReportCard>(data['data']);
     }
@@ -412,6 +572,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'ReportUploadTarget') {
       return deserialize<_irpzm3li.ReportUploadTarget>(data['data']);
+    }
+    if (dataClassName == 'VerificationQuestion') {
+      return deserialize<_ivl601n9.VerificationQuestion>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

@@ -1,0 +1,10 @@
+enum: OwnershipStatus
+values:
+  - pending
+  - verificationRequested
+  - underReview
+  - approved
+  - rejected
+  - disputed
+  - returned
+  - paused

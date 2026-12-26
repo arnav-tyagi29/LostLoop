@@ -1,0 +1,8 @@
+class: OwnershipEvent
+table: ownership_event
+fields:
+  claimId: int
+  reportId: int
+  actorId: UuidValue
+  action: String
+  createdAt: DateTime, default=now

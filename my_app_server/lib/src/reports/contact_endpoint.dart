@@ -20,7 +20,9 @@ class ContactEndpoint extends Endpoint {
 
     final report = await ItemReport.db.findById(session, reportId);
     final recipientId = report?.ownerId;
-    if (report == null || report.status != ReportStatus.active) {
+    if (report == null ||
+        report.isDemo ||
+        report.status != ReportStatus.active) {
       throw ArgumentError('This item report is no longer active.');
     }
     if (recipientId == null || recipientId == requesterId) {

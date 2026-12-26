@@ -1,0 +1,4 @@
+class: OwnershipTimelineEntry
+fields:
+  action: String
+  createdAt: DateTime

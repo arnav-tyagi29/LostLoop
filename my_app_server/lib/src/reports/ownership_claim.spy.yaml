@@ -1,0 +1,21 @@
+class: OwnershipClaim
+table: ownership_claim
+fields:
+  reportId: int
+  claimantId: UuidValue
+  relatedLostReportId: int?
+  answers: String
+  explanation: String?
+  evidence: String?
+  status: OwnershipStatus
+  verifiedCharacteristics: bool, default=false
+  verifiedEvidence: bool, default=false
+  flagged: bool, default=false
+  reviewNotes: String?
+  requestMessage: String?
+  createdAt: DateTime, default=now
+  updatedAt: DateTime, default=now
+indexes:
+  ownership_report_claimant_idx:
+    fields: reportId, claimantId
+    unique: true

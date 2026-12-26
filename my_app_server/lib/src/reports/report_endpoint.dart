@@ -4,6 +4,7 @@ import 'package:serverpod_auth_idp_server/core.dart';
 import '../ai/ai_service.dart';
 import '../generated/protocol.dart';
 import 'report_mapper.dart';
+import 'ownership_scoring.dart';
 
 class ReportEndpoint extends Endpoint {
   static const matchCacheGroup = 'lostloop.matches';
@@ -101,6 +102,7 @@ class ReportEndpoint extends Endpoint {
     String? photoPath,
     String? proofDetail,
     Map<String, String>? aiAttributes,
+    List<VerificationQuestion>? verificationQuestions,
   }) async {
     final ownerId = session.authenticated!.authUserId;
     final cleanTitle = title.trim();
@@ -126,6 +128,20 @@ class ReportEndpoint extends Endpoint {
     final cleanColor = _nullIfBlank(color);
     final cleanLocation = _nullIfBlank(locationLabel);
     final cleanProof = _nullIfBlank(proofDetail);
+    final questions = verificationQuestions ?? [];
+    if (questions.isNotEmpty && kind != ReportKind.found) {
+      throw ArgumentError('Verification questions are for found items only.');
+    }
+    if (questions.length > 3 ||
+        questions.any(
+          (q) =>
+              q.question.trim().isEmpty ||
+              q.question.length > 200 ||
+              (q.expectedAnswer?.trim().isEmpty ?? true) ||
+              q.expectedAnswer!.length > 200,
+        )) {
+      throw ArgumentError('Add up to three valid questions and answers.');
+    }
 
     final ai = AiServiceFactory.forSession(session);
     final embedding = await ai.embedText(
@@ -156,6 +172,9 @@ class ReportEndpoint extends Endpoint {
         occurredAt: occurredAt?.toUtc(),
         photoPath: photoPath,
         proofDetail: cleanProof,
+        verificationData: questions.isEmpty
+            ? null
+            : encodeVerification(questions),
         status: ReportStatus.active,
         aiAttributes: mergedAttributes,
         embedding: embedding,
@@ -191,6 +210,7 @@ class ReportEndpoint extends Endpoint {
     final normalizedQuery = query?.trim().toLowerCase();
     final normalizedCategory = category?.trim().toLowerCase();
     final filtered = rows.where((report) {
+      if (report.isDemo) return false;
       if (report.ownerId == ownerId) return false;
       if (normalizedCategory != null &&
           normalizedCategory.isNotEmpty &&
@@ -234,14 +254,28 @@ class ReportEndpoint extends Endpoint {
     ReportStatus status,
   ) async {
     final ownerId = session.authenticated!.authUserId;
-    final report = await ItemReport.db.findById(session, reportId);
-    if (report == null || report.ownerId != ownerId) {
-      return null;
-    }
-    final updated = await ItemReport.db.updateRow(
-      session,
-      report.copyWith(status: status),
-    );
+    final updated = await session.db.transaction((tx) async {
+      await session.db.unsafeQuery(
+        'SELECT id FROM item_report WHERE id = $reportId FOR UPDATE',
+        transaction: tx,
+      );
+      final report = await ItemReport.db.findById(
+        session,
+        reportId,
+        transaction: tx,
+      );
+      if (report == null || report.ownerId != ownerId) return null;
+      if (report.kind == ReportKind.found &&
+          (status == ReportStatus.returned || report.reservedClaimId != null)) {
+        throw ArgumentError('Use ownership verification to confirm handover.');
+      }
+      return ItemReport.db.updateRow(
+        session,
+        report.copyWith(status: status),
+        transaction: tx,
+      );
+    });
+    if (updated == null) return null;
     await session.caches.local.invalidateGroup(matchCacheGroup);
     return toReportCard(session, updated);
   }

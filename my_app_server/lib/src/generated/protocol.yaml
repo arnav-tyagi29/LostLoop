@@ -23,6 +23,17 @@ contact:
   - sendMessage:
 match:
   - suggestions:
+ownership:
+  - seedDemo:
+  - questions:
+  - submit:
+  - mine:
+  - forFinder:
+  - timeline:
+  - notifications:
+  - review:
+  - respond:
+  - dispute:
 report:
   - getUploadTarget:
   - analyzeUploadedPhoto:

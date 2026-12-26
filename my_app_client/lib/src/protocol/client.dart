@@ -22,6 +22,10 @@ import 'package:my_app_client/src/protocol/reports/contact_message_card.dart'
     as _idz5ygfa;
 import 'package:my_app_client/src/protocol/reports/match_suggestion.dart'
     as _iejja9ok;
+import 'package:my_app_client/src/protocol/reports/ownership_timeline_entry.dart'
+    as _ixzaivej;
+import 'package:my_app_client/src/protocol/reports/ownership_view.dart'
+    as _i8u5fbwn;
 import 'package:my_app_client/src/protocol/reports/report_card.dart'
     as _idbya93x;
 import 'package:my_app_client/src/protocol/reports/report_kind.dart'
@@ -30,6 +34,8 @@ import 'package:my_app_client/src/protocol/reports/report_status.dart'
     as _ikhu3men;
 import 'package:my_app_client/src/protocol/reports/report_upload_target.dart'
     as _iyituu7x;
+import 'package:my_app_client/src/protocol/reports/verification_question.dart'
+    as _ig1xxd83;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
@@ -467,6 +473,116 @@ class EndpointMatch extends _isc.EndpointRef {
 }
 
 /// {@category Endpoint}
+class EndpointOwnership extends _isc.EndpointRef {
+  EndpointOwnership(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'ownership';
+
+  _ida.Future<int> seedDemo() => caller.callServerEndpoint<int>(
+    'ownership',
+    'seedDemo',
+    {},
+  );
+
+  _ida.Future<List<_ig1xxd83.VerificationQuestion>> questions(int reportId) =>
+      caller.callServerEndpoint<List<_ig1xxd83.VerificationQuestion>>(
+        'ownership',
+        'questions',
+        {'reportId': reportId},
+      );
+
+  _ida.Future<_i8u5fbwn.OwnershipView> submit({
+    required int reportId,
+    required List<String> answers,
+    int? relatedLostReportId,
+    String? explanation,
+    String? evidence,
+  }) => caller.callServerEndpoint<_i8u5fbwn.OwnershipView>(
+    'ownership',
+    'submit',
+    {
+      'reportId': reportId,
+      'answers': answers,
+      'relatedLostReportId': relatedLostReportId,
+      'explanation': explanation,
+      'evidence': evidence,
+    },
+  );
+
+  _ida.Future<List<_i8u5fbwn.OwnershipView>> mine() =>
+      caller.callServerEndpoint<List<_i8u5fbwn.OwnershipView>>(
+        'ownership',
+        'mine',
+        {},
+      );
+
+  _ida.Future<List<_i8u5fbwn.OwnershipView>> forFinder(int reportId) =>
+      caller.callServerEndpoint<List<_i8u5fbwn.OwnershipView>>(
+        'ownership',
+        'forFinder',
+        {'reportId': reportId},
+      );
+
+  _ida.Future<List<_ixzaivej.OwnershipTimelineEntry>> timeline(int claimId) =>
+      caller.callServerEndpoint<List<_ixzaivej.OwnershipTimelineEntry>>(
+        'ownership',
+        'timeline',
+        {'claimId': claimId},
+      );
+
+  _ida.Future<List<_ixzaivej.OwnershipTimelineEntry>> notifications() =>
+      caller.callServerEndpoint<List<_ixzaivej.OwnershipTimelineEntry>>(
+        'ownership',
+        'notifications',
+        {},
+      );
+
+  _ida.Future<_i8u5fbwn.OwnershipView> review({
+    required int claimId,
+    required String action,
+    String? notes,
+    String? requestMessage,
+    bool? verifiedCharacteristics,
+    bool? verifiedEvidence,
+  }) => caller.callServerEndpoint<_i8u5fbwn.OwnershipView>(
+    'ownership',
+    'review',
+    {
+      'claimId': claimId,
+      'action': action,
+      'notes': notes,
+      'requestMessage': requestMessage,
+      'verifiedCharacteristics': verifiedCharacteristics,
+      'verifiedEvidence': verifiedEvidence,
+    },
+  );
+
+  _ida.Future<_i8u5fbwn.OwnershipView> respond({
+    required int claimId,
+    required List<String> answers,
+    String? explanation,
+    String? evidence,
+  }) => caller.callServerEndpoint<_i8u5fbwn.OwnershipView>(
+    'ownership',
+    'respond',
+    {
+      'claimId': claimId,
+      'answers': answers,
+      'explanation': explanation,
+      'evidence': evidence,
+    },
+  );
+
+  _ida.Future<_i8u5fbwn.OwnershipView> dispute(int claimId) =>
+      caller.callServerEndpoint<_i8u5fbwn.OwnershipView>(
+        'ownership',
+        'dispute',
+        {'claimId': claimId},
+      );
+}
+
+/// {@category Endpoint}
 class EndpointReport extends _isc.EndpointRef {
   EndpointReport(_isc.EndpointCaller caller) : super(caller);
 
@@ -526,6 +642,7 @@ class EndpointReport extends _isc.EndpointRef {
     String? photoPath,
     String? proofDetail,
     Map<String, String>? aiAttributes,
+    List<_ig1xxd83.VerificationQuestion>? verificationQuestions,
   }) => caller.callServerEndpoint<_idbya93x.ReportCard>(
     'report',
     'create',
@@ -540,6 +657,7 @@ class EndpointReport extends _isc.EndpointRef {
       'photoPath': photoPath,
       'proofDetail': proofDetail,
       'aiAttributes': aiAttributes,
+      'verificationQuestions': verificationQuestions,
     },
   );
 
@@ -638,6 +756,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointMatch match = EndpointMatch(this);
 
+  late final EndpointOwnership ownership = EndpointOwnership(this);
+
   late final EndpointReport report = EndpointReport(this);
 
   late final Modules modules = Modules(this);
@@ -649,6 +769,7 @@ class Client extends _isc.ServerpodClientShared {
     'greeting': greeting,
     'contact': contact,
     'match': match,
+    'ownership': ownership,
     'report': report,
   };
 

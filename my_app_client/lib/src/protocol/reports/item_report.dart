@@ -25,9 +25,11 @@ abstract class ItemReport
     this.color,
     this.locationLabel,
     this.occurredAt,
+    bool? isDemo,
     required this.status,
     DateTime? createdAt,
-  }) : createdAt = createdAt ?? DateTime.now();
+  }) : isDemo = isDemo ?? false,
+       createdAt = createdAt ?? DateTime.now();
 
   factory ItemReport({
     int? id,
@@ -38,6 +40,7 @@ abstract class ItemReport
     String? color,
     String? locationLabel,
     DateTime? occurredAt,
+    bool? isDemo,
     required _i5iav6pq.ReportStatus status,
     DateTime? createdAt,
   }) = _ItemReportImpl;
@@ -58,6 +61,9 @@ abstract class ItemReport
           : _isc.DateTimeJsonExtension.fromJson(
               jsonSerialization['occurredAt'],
             ),
+      isDemo: jsonSerialization['isDemo'] == null
+          ? null
+          : _isc.BoolJsonExtension.fromJson(jsonSerialization['isDemo']),
       status: _i5iav6pq.ReportStatus.fromJson(
         (jsonSerialization['status'] as String),
       ),
@@ -86,6 +92,8 @@ abstract class ItemReport
 
   DateTime? occurredAt;
 
+  bool isDemo;
+
   _i5iav6pq.ReportStatus status;
 
   DateTime createdAt;
@@ -102,6 +110,7 @@ abstract class ItemReport
     String? color,
     String? locationLabel,
     DateTime? occurredAt = const _isc.$UndefinedDateTime(),
+    bool? isDemo,
     _i5iav6pq.ReportStatus? status,
     DateTime? createdAt,
   });
@@ -117,6 +126,7 @@ abstract class ItemReport
       if (color != null) 'color': color,
       if (locationLabel != null) 'locationLabel': locationLabel,
       if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
+      'isDemo': isDemo,
       'status': status.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -134,6 +144,7 @@ abstract class ItemReport
       if (color != null) 'color': color,
       if (locationLabel != null) 'locationLabel': locationLabel,
       if (occurredAt != null) 'occurredAt': occurredAt?.toJson(),
+      'isDemo': isDemo,
       'status': status.toJson(),
       'createdAt': createdAt.toJson(),
     };
@@ -157,6 +168,7 @@ class _ItemReportImpl extends ItemReport {
     String? color,
     String? locationLabel,
     DateTime? occurredAt,
+    bool? isDemo,
     required _i5iav6pq.ReportStatus status,
     DateTime? createdAt,
   }) : super._(
@@ -168,6 +180,7 @@ class _ItemReportImpl extends ItemReport {
          color: color,
          locationLabel: locationLabel,
          occurredAt: occurredAt,
+         isDemo: isDemo,
          status: status,
          createdAt: createdAt,
        );
@@ -185,6 +198,7 @@ class _ItemReportImpl extends ItemReport {
     Object? color = _Undefined,
     Object? locationLabel = _Undefined,
     DateTime? occurredAt = const _isc.$UndefinedDateTime(),
+    bool? isDemo,
     _i5iav6pq.ReportStatus? status,
     DateTime? createdAt,
   }) {
@@ -201,6 +215,7 @@ class _ItemReportImpl extends ItemReport {
       occurredAt: occurredAt is _isc.UndefinedSentinel
           ? this.occurredAt
           : occurredAt,
+      isDemo: isDemo ?? this.isDemo,
       status: status ?? this.status,
       createdAt: createdAt ?? this.createdAt,
     );

@@ -1,0 +1,4 @@
+class: VerificationQuestion
+fields:
+  question: String
+  expectedAnswer: String?

@@ -14,6 +14,8 @@ import 'package:my_app_server/src/generated/reports/report_kind.dart'
     as _ipo5dci3;
 import 'package:my_app_server/src/generated/reports/report_status.dart'
     as _ii5u6f5o;
+import 'package:my_app_server/src/generated/reports/verification_question.dart'
+    as _i05ymb2w;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -24,6 +26,7 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 import '../reports/contact_endpoint.dart' as _i7j4hl2d;
 import '../reports/match_endpoint.dart' as _iutx8a66;
+import '../reports/ownership_endpoint.dart' as _is9raky2;
 import '../reports/report_endpoint.dart' as _iqte9uvc;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -67,6 +70,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'match',
+          null,
+        ),
+      'ownership': _is9raky2.OwnershipEndpoint()
+        ..initialize(
+          server,
+          'ownership',
           null,
         ),
       'report': _iqte9uvc.ReportEndpoint()
@@ -542,6 +551,247 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['ownership'] = _is.EndpointConnector(
+      name: 'ownership',
+      endpoint: endpoints['ownership']!,
+      methodConnectors: {
+        'seedDemo': _is.MethodConnector(
+          name: 'seedDemo',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .seedDemo(session),
+        ),
+        'questions': _is.MethodConnector(
+          name: 'questions',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .questions(
+                    session,
+                    params['reportId'],
+                  ),
+        ),
+        'submit': _is.MethodConnector(
+          name: 'submit',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'answers': _is.ParameterDescription(
+              name: 'answers',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
+            'relatedLostReportId': _is.ParameterDescription(
+              name: 'relatedLostReportId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+            'explanation': _is.ParameterDescription(
+              name: 'explanation',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'evidence': _is.ParameterDescription(
+              name: 'evidence',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .submit(
+                    session,
+                    reportId: params['reportId'],
+                    answers: params['answers'],
+                    relatedLostReportId: params['relatedLostReportId'],
+                    explanation: params['explanation'],
+                    evidence: params['evidence'],
+                  ),
+        ),
+        'mine': _is.MethodConnector(
+          name: 'mine',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .mine(session),
+        ),
+        'forFinder': _is.MethodConnector(
+          name: 'forFinder',
+          params: {
+            'reportId': _is.ParameterDescription(
+              name: 'reportId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .forFinder(
+                    session,
+                    params['reportId'],
+                  ),
+        ),
+        'timeline': _is.MethodConnector(
+          name: 'timeline',
+          params: {
+            'claimId': _is.ParameterDescription(
+              name: 'claimId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .timeline(
+                    session,
+                    params['claimId'],
+                  ),
+        ),
+        'notifications': _is.MethodConnector(
+          name: 'notifications',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .notifications(session),
+        ),
+        'review': _is.MethodConnector(
+          name: 'review',
+          params: {
+            'claimId': _is.ParameterDescription(
+              name: 'claimId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'action': _is.ParameterDescription(
+              name: 'action',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'notes': _is.ParameterDescription(
+              name: 'notes',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'requestMessage': _is.ParameterDescription(
+              name: 'requestMessage',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'verifiedCharacteristics': _is.ParameterDescription(
+              name: 'verifiedCharacteristics',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+            'verifiedEvidence': _is.ParameterDescription(
+              name: 'verifiedEvidence',
+              type: _is.getType<bool?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .review(
+                    session,
+                    claimId: params['claimId'],
+                    action: params['action'],
+                    notes: params['notes'],
+                    requestMessage: params['requestMessage'],
+                    verifiedCharacteristics: params['verifiedCharacteristics'],
+                    verifiedEvidence: params['verifiedEvidence'],
+                  ),
+        ),
+        'respond': _is.MethodConnector(
+          name: 'respond',
+          params: {
+            'claimId': _is.ParameterDescription(
+              name: 'claimId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'answers': _is.ParameterDescription(
+              name: 'answers',
+              type: _is.getType<List<String>>(),
+              nullable: false,
+            ),
+            'explanation': _is.ParameterDescription(
+              name: 'explanation',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+            'evidence': _is.ParameterDescription(
+              name: 'evidence',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .respond(
+                    session,
+                    claimId: params['claimId'],
+                    answers: params['answers'],
+                    explanation: params['explanation'],
+                    evidence: params['evidence'],
+                  ),
+        ),
+        'dispute': _is.MethodConnector(
+          name: 'dispute',
+          params: {
+            'claimId': _is.ParameterDescription(
+              name: 'claimId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['ownership'] as _is9raky2.OwnershipEndpoint)
+                  .dispute(
+                    session,
+                    params['claimId'],
+                  ),
+        ),
+      },
+    );
     connectors['report'] = _is.EndpointConnector(
       name: 'report',
       endpoint: endpoints['report']!,
@@ -698,6 +948,11 @@ class Endpoints extends _is.EndpointDispatch {
               type: _is.getType<Map<String, String>?>(),
               nullable: true,
             ),
+            'verificationQuestions': _is.ParameterDescription(
+              name: 'verificationQuestions',
+              type: _is.getType<List<_i05ymb2w.VerificationQuestion>?>(),
+              nullable: true,
+            ),
           },
           call:
               (
@@ -716,6 +971,7 @@ class Endpoints extends _is.EndpointDispatch {
                     photoPath: params['photoPath'],
                     proofDetail: params['proofDetail'],
                     aiAttributes: params['aiAttributes'],
+                    verificationQuestions: params['verificationQuestions'],
                   ),
         ),
         'browse': _is.MethodConnector(

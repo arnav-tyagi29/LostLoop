@@ -23,6 +23,10 @@ import 'package:my_app_server/src/generated/reports/contact_message_card.dart'
     as _imk4b53k;
 import 'package:my_app_server/src/generated/reports/match_suggestion.dart'
     as _i1zbi6y2;
+import 'package:my_app_server/src/generated/reports/ownership_timeline_entry.dart'
+    as _iwya2hja;
+import 'package:my_app_server/src/generated/reports/ownership_view.dart'
+    as _itpr5qd9;
 import 'package:my_app_server/src/generated/reports/report_card.dart'
     as _io1yqlcf;
 import 'package:my_app_server/src/generated/reports/report_kind.dart'
@@ -31,6 +35,8 @@ import 'package:my_app_server/src/generated/reports/report_status.dart'
     as _ii5u6f5o;
 import 'package:my_app_server/src/generated/reports/report_upload_target.dart'
     as _ij45w69f;
+import 'package:my_app_server/src/generated/reports/verification_question.dart'
+    as _i05ymb2w;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -180,6 +186,8 @@ class TestEndpoints {
 
   late final _MatchEndpoint match;
 
+  late final _OwnershipEndpoint ownership;
+
   late final _ReportEndpoint report;
 }
 
@@ -207,6 +215,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     match = _MatchEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    ownership = _OwnershipEndpoint(
       endpoints,
       serializationManager,
     );
@@ -934,6 +946,352 @@ class _MatchEndpoint {
   }
 }
 
+class _OwnershipEndpoint {
+  _OwnershipEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<int> seedDemo(_ist.TestSessionBuilder sessionBuilder) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'seedDemo',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'seedDemo',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<int>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_i05ymb2w.VerificationQuestion>> questions(
+    _ist.TestSessionBuilder sessionBuilder,
+    int reportId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'questions',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'questions',
+          parameters: _ist.testObjectToJson({'reportId': reportId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i05ymb2w.VerificationQuestion>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itpr5qd9.OwnershipView> submit(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int reportId,
+    required List<String> answers,
+    int? relatedLostReportId,
+    String? explanation,
+    String? evidence,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'submit',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'submit',
+          parameters: _ist.testObjectToJson({
+            'reportId': reportId,
+            'answers': answers,
+            'relatedLostReportId': relatedLostReportId,
+            'explanation': explanation,
+            'evidence': evidence,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itpr5qd9.OwnershipView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_itpr5qd9.OwnershipView>> mine(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'mine',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'mine',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_itpr5qd9.OwnershipView>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_itpr5qd9.OwnershipView>> forFinder(
+    _ist.TestSessionBuilder sessionBuilder,
+    int reportId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'forFinder',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'forFinder',
+          parameters: _ist.testObjectToJson({'reportId': reportId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_itpr5qd9.OwnershipView>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_iwya2hja.OwnershipTimelineEntry>> timeline(
+    _ist.TestSessionBuilder sessionBuilder,
+    int claimId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'timeline',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'timeline',
+          parameters: _ist.testObjectToJson({'claimId': claimId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_iwya2hja.OwnershipTimelineEntry>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<List<_iwya2hja.OwnershipTimelineEntry>> notifications(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'notifications',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'notifications',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_iwya2hja.OwnershipTimelineEntry>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itpr5qd9.OwnershipView> review(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int claimId,
+    required String action,
+    String? notes,
+    String? requestMessage,
+    bool? verifiedCharacteristics,
+    bool? verifiedEvidence,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'review',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'review',
+          parameters: _ist.testObjectToJson({
+            'claimId': claimId,
+            'action': action,
+            'notes': notes,
+            'requestMessage': requestMessage,
+            'verifiedCharacteristics': verifiedCharacteristics,
+            'verifiedEvidence': verifiedEvidence,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itpr5qd9.OwnershipView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itpr5qd9.OwnershipView> respond(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int claimId,
+    required List<String> answers,
+    String? explanation,
+    String? evidence,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'respond',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'respond',
+          parameters: _ist.testObjectToJson({
+            'claimId': claimId,
+            'answers': answers,
+            'explanation': explanation,
+            'evidence': evidence,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itpr5qd9.OwnershipView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_itpr5qd9.OwnershipView> dispute(
+    _ist.TestSessionBuilder sessionBuilder,
+    int claimId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'ownership',
+            method: 'dispute',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'ownership',
+          methodName: 'dispute',
+          parameters: _ist.testObjectToJson({'claimId': claimId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_itpr5qd9.OwnershipView>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _ReportEndpoint {
   _ReportEndpoint(
     this._endpointDispatch,
@@ -1067,6 +1425,7 @@ class _ReportEndpoint {
     String? photoPath,
     String? proofDetail,
     Map<String, String>? aiAttributes,
+    List<_i05ymb2w.VerificationQuestion>? verificationQuestions,
   }) async {
     return _ist.callAwaitableFunctionAndHandleExceptions(() async {
       var _localUniqueSession =
@@ -1090,6 +1449,7 @@ class _ReportEndpoint {
             'photoPath': photoPath,
             'proofDetail': proofDetail,
             'aiAttributes': aiAttributes,
+            'verificationQuestions': verificationQuestions,
           }),
           serializationManager: _serializationManager,
         );

@@ -228,15 +228,14 @@ void main() {
           throwsArgumentError,
         );
 
-        final returned = await endpoints.report.updateStatus(
-          userB,
-          foundBottle.id,
-          ReportStatus.returned,
+        await expectLater(
+          endpoints.report.updateStatus(
+            userB,
+            foundBottle.id,
+            ReportStatus.returned,
+          ),
+          throwsArgumentError,
         );
-        expect(returned?.status, ReportStatus.returned);
-
-        final activeBrowse = await endpoints.report.browse(userA);
-        expect(activeBrowse.where((r) => r.id == foundBottle.id), isEmpty);
       },
     );
   });

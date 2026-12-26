@@ -41,7 +41,7 @@ class MatchEndpoint extends Endpoint {
     final ai = AiServiceFactory.forSession(session);
     final results = <MatchSuggestion>[];
     for (final candidate in candidates) {
-      if (candidate.ownerId == ownerId) continue;
+      if (candidate.ownerId == ownerId || candidate.isDemo) continue;
       final score = ai.similarity(report, candidate);
       if (score < 0.12) continue;
       results.add(
