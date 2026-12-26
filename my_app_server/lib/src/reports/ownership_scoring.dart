@@ -31,8 +31,9 @@ ownershipScore(
   for (var i = 0; i < questions.length && i < answers.length; i++) {
     final expected = normalizeAnswer(questions[i].expectedAnswer ?? '');
     if (expected.isNotEmpty &&
-        normalizeAnswer(answers[i] as String) == expected)
+        normalizeAnswer(answers[i] as String) == expected) {
       correct++;
+    }
   }
   final hasExplanation = claim.explanation?.isNotEmpty ?? false;
   final hasEvidence = claim.evidence?.isNotEmpty ?? false;
@@ -40,7 +41,7 @@ ownershipScore(
       (questions.isNotEmpty ? 60 : 0) +
       (hasExplanation ? 20 : 0) +
       (hasEvidence ? 20 : 0);
-  if (available == 0)
+  if (available == 0) {
     return (
       verification: 0,
       characteristics: 0,
@@ -48,6 +49,7 @@ ownershipScore(
       total: 0,
       pending: false,
     );
+  }
   final v = questions.isEmpty
       ? 0
       : (60 * correct / questions.length * 100 / available).round();

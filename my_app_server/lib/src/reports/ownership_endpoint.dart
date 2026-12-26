@@ -185,8 +185,9 @@ class OwnershipEndpoint extends Endpoint {
         where: (t) => t.reportId.equals(reportId) & t.claimantId.equals(user),
         transaction: tx,
       );
-      if (existing.isNotEmpty)
+      if (existing.isNotEmpty) {
         throw ArgumentError('You have already claimed this item.');
+      }
       final recent = await OwnershipClaim.db.find(
         session,
         where: (t) => t.claimantId.equals(user),
@@ -248,8 +249,9 @@ class OwnershipEndpoint extends Endpoint {
 
   String? _clean(String? value) {
     final text = value?.trim();
-    if (text != null && text.length > 1000)
+    if (text != null && text.length > 1000) {
       throw ArgumentError('Text must be at most 1000 characters.');
+    }
     return text == null || text.isEmpty ? null : text;
   }
 
@@ -269,8 +271,9 @@ class OwnershipEndpoint extends Endpoint {
 
   Future<List<OwnershipView>> forFinder(Session session, int reportId) async {
     final report = await _report(session, reportId);
-    if (report.ownerId != _user(session))
+    if (report.ownerId != _user(session)) {
       throw ArgumentError('Report not found.');
+    }
     final claims = await OwnershipClaim.db.find(
       session,
       where: (t) => t.reportId.equals(reportId),
@@ -355,8 +358,9 @@ class OwnershipEndpoint extends Endpoint {
     return session.db.transaction((tx) async {
       await _lock(session, initial.reportId, tx);
       final report = await _report(session, initial.reportId, tx: tx);
-      if (report.ownerId != _user(session))
+      if (report.ownerId != _user(session)) {
         throw ArgumentError('Finder access required.');
+      }
       final claim = await _claim(session, claimId, tx: tx);
       final next = switch ((claim.status, action)) {
         (OwnershipStatus.pending, 'review') ||
@@ -412,8 +416,9 @@ class OwnershipEndpoint extends Endpoint {
         }
       }
       if (action == 'return') {
-        if (report.reservedClaimId != claimId)
+        if (report.reservedClaimId != claimId) {
           throw ArgumentError('Handover requires the approved claim.');
+        }
         await ItemReport.db.updateRow(
           session,
           report.copyWith(status: ReportStatus.returned),
