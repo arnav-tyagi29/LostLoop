@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:my_app_client/my_app_client.dart';
 
 import '../client.dart';
+import 'ownership_screen.dart';
 
 class ReportTile extends StatelessWidget {
   const ReportTile({
@@ -118,13 +119,27 @@ class ReportTile extends StatelessWidget {
                                   minimumSize: const Size(0, 36),
                                 ),
                               ),
+                            if (!_isLost)
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.of(context).push<void>(
+                                      MaterialPageRoute(
+                                        builder: (_) => OwnershipScreen(
+                                          reportId: report.id,
+                                          finder: true,
+                                        ),
+                                      ),
+                                    ),
+                                child: const Text('Review claims'),
+                              ),
                             if (onStatusChanged != null)
                               PopupMenuButton<ReportStatus>(
                                 tooltip: 'Update status',
                                 onSelected: (status) =>
                                     onStatusChanged?.call(status),
                                 itemBuilder: (context) => [
-                                  if (_status != ReportStatus.returned)
+                                  if (_isLost &&
+                                      _status != ReportStatus.returned)
                                     const PopupMenuItem(
                                       value: ReportStatus.returned,
                                       child: Text('Mark as returned'),
@@ -187,6 +202,18 @@ class ReportTile extends StatelessWidget {
                               minimumSize: const Size(0, 36),
                             ),
                           ),
+                        ),
+                      if (onFindMatches == null &&
+                          !_isLost &&
+                          _status == ReportStatus.active)
+                        TextButton(
+                          onPressed: () => Navigator.of(context).push<void>(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  OwnershipScreen(reportId: report.id),
+                            ),
+                          ),
+                          child: const Text('Claim this item'),
                         ),
                     ],
                   ),

@@ -5,6 +5,7 @@ import 'package:my_app_client/my_app_client.dart';
 
 import '../client.dart';
 import 'contact_thread_screen.dart';
+import 'ownership_screen.dart';
 
 class UpdatesScreen extends StatefulWidget {
   const UpdatesScreen({super.key, this.loadRequests});
@@ -166,6 +167,24 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
                     tooltip: 'Refresh updates',
                     onPressed: _refresh,
                     icon: const Icon(Icons.refresh_rounded),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const OwnershipScreen(),
+                      ),
+                    ),
+                    child: const Text('My claims'),
+                  ),
+                  IconButton(
+                    tooltip: 'Ownership notifications',
+                    onPressed: () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const OwnershipScreen(notifications: true),
+                      ),
+                    ),
+                    icon: const Icon(Icons.notifications_outlined),
                   ),
                 ],
               ),

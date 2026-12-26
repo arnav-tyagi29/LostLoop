@@ -37,6 +37,8 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
   final _color = TextEditingController();
   final _location = TextEditingController();
   final _proofDetail = TextEditingController();
+  final _questions = List.generate(3, (_) => TextEditingController());
+  final _answers = List.generate(3, (_) => TextEditingController());
 
   PlatformFile? _photo;
   Uint8List? _photoBytes;
@@ -60,6 +62,9 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
     _color.dispose();
     _location.dispose();
     _proofDetail.dispose();
+    for (final controller in [..._questions, ..._answers]) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -182,6 +187,19 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
+    final questions = <VerificationQuestion>[];
+    if (!_isLost) {
+      for (var i = 0; i < 3; i++) {
+        final q = _questions[i].text.trim();
+        final a = _answers[i].text.trim();
+        if (q.isEmpty && a.isEmpty) continue;
+        if (q.isEmpty || a.isEmpty) {
+          _showError('Enter both a question and its expected answer.');
+          return;
+        }
+        questions.add(VerificationQuestion(question: q, expectedAnswer: a));
+      }
+    }
     setState(() => _saving = true);
     try {
       String? photoPath;
@@ -199,6 +217,7 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
         photoPath: photoPath,
         proofDetail: _proofDetail.text,
         aiAttributes: _aiAttributes,
+        verificationQuestions: questions,
       );
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
@@ -389,6 +408,33 @@ class _ReportFormScreenState extends State<ReportFormScreen> {
                   maxLines: 2,
                   required: false,
                 ),
+                if (!_isLost) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    'Private verification questions',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const Text(
+                    'Optional. Add up to three questions about details you kept out of the public description.',
+                  ),
+                  for (var i = 0; i < 3; i++) ...[
+                    const SizedBox(height: 10),
+                    TextField(
+                      controller: _questions[i],
+                      maxLength: 200,
+                      decoration: InputDecoration(
+                        labelText: 'Question ${i + 1}',
+                      ),
+                    ),
+                    TextField(
+                      controller: _answers[i],
+                      maxLength: 200,
+                      decoration: const InputDecoration(
+                        labelText: 'Expected answer (private)',
+                      ),
+                    ),
+                  ],
+                ],
                 const SizedBox(height: 22),
                 FilledButton.icon(
                   onPressed: _busy ? null : _save,
